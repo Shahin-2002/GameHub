@@ -74,8 +74,8 @@ export default function GamesListSection({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-14">
-          {filteredGames.map((game) => (
-            <GameCard key={game.id} game={game} />
+          {filteredGames.map((game, idx) => (
+            <GameCard key={game._id || game.slug || game.id || idx} game={game} />
           ))}
         </div>
       )}

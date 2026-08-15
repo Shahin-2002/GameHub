@@ -1,4 +1,5 @@
 const express = require("express");
+const cookie = require("cookie");
 const authRouter = require("./routes/V1/auth");
 const usersRouter = require("./routes/V1/user");
 const categoryRouter = require("./routes/V1/category");
@@ -6,6 +7,7 @@ const cors = require("cors");
 const path = require("path");
 const bodyParser = require("body-parser");
 const catalogRouter = require("./routes/V1/catalog");
+const gameRequestRouter = require("./routes/V1/game-request");
 
 const app = express();
 
@@ -13,15 +15,28 @@ app.use(
   "/games/covers",
   express.static(path.join(__dirname, "public", "games", "covers"))
 );
-app.use(cors());
+
+// تنظیم CORS با قابلیت ارسال کوکی و Credential
+app.use(
+  cors({
+    origin: ["http://localhost:3000", "http://127.0.0.1:3000"],
+    credentials: true,
+  })
+);
+
+// پارسر کوکی
+app.use((req, res, next) => {
+  req.cookies = req.headers.cookie ? cookie.parse(req.headers.cookie) : {};
+  next();
+});
+
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
-
 
 app.use("/v1/auth", authRouter);
 app.use("/v1/users", usersRouter);
 app.use("/v1/categories", categoryRouter);
 app.use("/v1/catalog", catalogRouter);
+app.use("/v1/game-requests", gameRequestRouter);
 
 module.exports = app;
-

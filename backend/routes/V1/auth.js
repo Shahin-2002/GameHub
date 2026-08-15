@@ -1,35 +1,57 @@
 const express = require('express');
 const router = express.Router();
 const controller = require('../../controllers/V1/auth');
+const authMiddleware = require('../../middlewares/auth');
 
 /**
  * @swagger
  * tags:
  *   - name: Auth
- *     description: عملیات ورود و ثبت‌نام و اطلاعات کاربر
+ *     description: عملیات ورود، ثبت‌نام و بازیابی رمز عبور
  */
+
+/**
+ * @swagger
+ * /auth/send-otp:
+ *   post:
+ *     summary: ارسال کد تایید یک‌بار مصرف به ایمیل جهت ثبت‌نام
+ *     tags: [Auth]
+ */
+router.post('/send-otp', controller.sendOtp);
+
+/**
+ * @swagger
+ * /auth/verify-otp:
+ *   post:
+ *     summary: تایید کد OTP و ثبت‌نام کاربر
+ *     tags: [Auth]
+ */
+router.post('/verify-otp', controller.verifyOtp);
+
+/**
+ * @swagger
+ * /auth/forgot-password:
+ *   post:
+ *     summary: درخواست کد تایید بازیابی رمز عبور
+ *     tags: [Auth]
+ */
+router.post('/forgot-password', controller.forgotPassword);
+
+/**
+ * @swagger
+ * /auth/reset-password:
+ *   post:
+ *     summary: تایید کد و تعیین رمز عبور جدید
+ *     tags: [Auth]
+ */
+router.post('/reset-password', controller.resetPassword);
 
 /**
  * @swagger
  * /auth/register:
  *   post:
- *     summary: ثبت‌نام کاربر جدید
+ *     summary: ثبت‌نام مستقیم کاربر جدید
  *     tags: [Auth]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               name: { type: string, example: "Ali" }
- *               email: { type: string, example: "ali@example.com" }
- *               password: { type: string, example: "123456" }
- *     responses:
- *       201:
- *         description: کاربر با موفقیت ثبت شد
- *       400:
- *         description: خطا در اطلاعات ورودی
  */
 router.post('/register', controller.register);
 
@@ -37,49 +59,27 @@ router.post('/register', controller.register);
  * @swagger
  * /auth/login:
  *   post:
- *     summary: ورود کاربر و دریافت JWT
+ *     summary: ورود کاربر و دریافت HttpOnly Cookie
  *     tags: [Auth]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               email: { type: string, example: "ali@example.com" }
- *               password: { type: string, example: "123456" }
- *     responses:
- *       200:
- *         description: ورود موفق و دریافت توکن
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 token: { type: string }
- *       401:
- *         description: ایمیل یا رمز عبور اشتباه
  */
 router.post('/login', controller.login);
 
 /**
  * @swagger
+ * /auth/logout:
+ *   post:
+ *     summary: خروج و پاک کردن کوکی
+ *     tags: [Auth]
+ */
+router.post('/logout', controller.logout);
+
+/**
+ * @swagger
  * /auth/me:
  *   get:
- *     summary: دریافت اطلاعات خود کاربر (نیازمند JWT)
+ *     summary: دریافت اطلاعات خود کاربر
  *     tags: [Auth]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: اطلاعات کاربر
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/User'
- *       401:
- *         description: نیاز به ورود
  */
-router.get('/me', controller.me);
+router.get('/me', authMiddleware, controller.me);
 
 module.exports = router;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Menu,
   X,
@@ -10,22 +10,50 @@ import {
   LogIn,
   UserPlus,
   FileText,
+  User,
+  LogOut,
+  ChevronDown,
+  ShieldCheck,
+  LayoutDashboard,
+  UserCircle,
+  Info,
+  HelpCircle,
+  Send,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useAuth } from '@/context/AuthContext';
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  const { user, isLoggedIn, logout } = useAuth();
 
   const navLinks = [
     { name: 'خانه', href: '/', icon: Home },
     { name: 'بازی‌ها', href: '/games', icon: Library },
-    { name: 'مقاله‌ها', href: '/articles', icon: FileText },
     { name: 'بازی‌های کرک شده', href: '/cracked-games', icon: Gamepad2 },
+    { name: 'مقاله‌ها', href: '/articles', icon: FileText },
+    { name: 'درخواست بازی', href: '/request-game', icon: Send },
+    { name: 'درباره ما', href: '/aboutus', icon: Info },
+    { name: 'سوالات متداول', href: '/faq', icon: HelpCircle },
   ];
 
   useEffect(() => {
     setMounted(true);
+  }, []);
+
+  // بستن منوی کشویی کاربر با کلیک بیرون
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setUserDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   if (!mounted) return null;
@@ -56,7 +84,7 @@ export default function Navbar() {
                 </div>
               </Link>
 
-              {/* منو ناوبری دسکتاپ - راست‌چین کنار لوگو */}
+              {/* منو ناوبری دسکتاپ */}
               <div className="hidden md:flex items-center gap-1">
                 {navLinks.map((link) => {
                   const Icon = link.icon;
@@ -77,24 +105,100 @@ export default function Navbar() {
               </div>
             </div>
 
-            {/* سمت چپ: دکمه‌های ورود و ثبت‌نام + دکمه منو موبایل */}
+            {/* سمت چپ: نام کاربر لاگین شده یا دکمه‌های ورود/ثبت‌نام */}
             <div className="flex items-center gap-3">
-              {/* دکمه‌های دسکتاپ */}
+              {/* بخش کاربری دسکتاپ */}
               <div className="hidden md:flex items-center gap-2">
-                <Link
-                  href="/login"
-                  className="px-4 py-2 text-gray-300 font-bold hover:text-white hover:bg-gray-900/60 rounded-xl transition-all duration-300 flex items-center gap-2 text-sm"
-                >
-                  <LogIn className="w-4 h-4 text-green-400" />
-                  <span>ورود</span>
-                </Link>
-                <Link
-                  href="/register"
-                  className="px-5 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-black font-black rounded-xl hover:from-green-400 hover:to-emerald-400 transition-all duration-300 shadow-[0_0_20px_rgba(74,222,128,0.3)] hover:shadow-[0_0_25px_rgba(74,222,128,0.5)] text-sm flex items-center gap-2"
-                >
-                  <UserPlus className="w-4 h-4" />
-                  <span>ثبت‌نام</span>
-                </Link>
+                {isLoggedIn && user ? (
+                  <div className="relative" ref={dropdownRef}>
+                    <button
+                      onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                      className="flex items-center gap-2.5 px-3.5 py-2 bg-gray-900/90 hover:bg-gray-800/90 border border-green-500/30 hover:border-green-400/60 rounded-xl transition-all duration-300 text-white cursor-pointer shadow-[0_0_20px_rgba(74,222,128,0.1)] group"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-green-500/20 border border-green-500/40 flex items-center justify-center text-green-400 group-hover:scale-105 transition-transform">
+                        <User className="w-4 h-4" />
+                      </div>
+                      <div className="text-right">
+                        <span className="text-sm font-bold block text-white leading-tight">
+                          {user.name || user.username}
+                        </span>
+                        <span className="text-[10px] text-green-400 font-semibold block">
+                          {user.role === 'ADMIN' ? 'مدیر سایت' : 'کاربر گیم‌هاب'}
+                        </span>
+                      </div>
+                      <ChevronDown
+                        className={`w-4 h-4 text-gray-400 transition-transform duration-300 mr-1 ${
+                          userDropdownOpen ? 'rotate-180 text-green-400' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {/* منوی کشویی کاربر */}
+                    {userDropdownOpen && (
+                      <div className="absolute left-0 mt-2 w-60 bg-gray-950/95 backdrop-blur-xl border border-green-500/20 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.8)] p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                        {/* مشخصات کاربر */}
+                        <div className="px-3 py-2.5 border-b border-gray-800/80 mb-1">
+                          <p className="text-[11px] text-gray-400">حساب کاربری</p>
+                          <p className="text-sm font-bold text-white truncate mt-0.5">{user.name || user.username}</p>
+                          <p className="text-xs text-gray-400 font-mono truncate">{user.email}</p>
+                        </div>
+
+                        {/* دکمه پنل کاربری برای همه کاربران */}
+                        <Link
+                          href="/panel"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-900 rounded-xl transition-all text-xs font-bold"
+                        >
+                          <UserCircle className="w-4 h-4 text-green-400" />
+                          <span>پنل کاربری من</span>
+                        </Link>
+
+                        {/* دکمه پنل مدیریت سایت مخصوص ادمین */}
+                        {user.role === 'ADMIN' && (
+                          <Link
+                            href="/admin"
+                            onClick={() => setUserDropdownOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2 text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 rounded-xl transition-all text-xs font-bold my-1"
+                          >
+                            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                            <span>پنل مدیریت سایت</span>
+                          </Link>
+                        )}
+
+                        <div className="h-[1px] bg-gray-800/80 my-1"></div>
+
+                        {/* خروج */}
+                        <button
+                          onClick={() => {
+                            setUserDropdownOpen(false);
+                            logout();
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl transition-all text-xs font-bold cursor-pointer"
+                        >
+                          <LogOut className="w-4 h-4" />
+                          <span>خروج از حساب</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <Link
+                      href="/login"
+                      className="px-4 py-2 text-gray-300 font-bold hover:text-white hover:bg-gray-900/60 rounded-xl transition-all duration-300 flex items-center gap-2 text-sm"
+                    >
+                      <LogIn className="w-4 h-4 text-green-400" />
+                      <span>ورود</span>
+                    </Link>
+                    <Link
+                      href="/register"
+                      className="px-5 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-black font-black rounded-xl hover:from-green-400 hover:to-emerald-400 transition-all duration-300 shadow-[0_0_20px_rgba(74,222,128,0.3)] hover:shadow-[0_0_25px_rgba(74,222,128,0.5)] text-sm flex items-center gap-2"
+                    >
+                      <UserPlus className="w-4 h-4" />
+                      <span>ثبت‌نام</span>
+                    </Link>
+                  </>
+                )}
               </div>
 
               {/* دکمه منو موبایل */}
@@ -113,7 +217,7 @@ export default function Navbar() {
         <div className="h-[1px] bg-gradient-to-l from-transparent via-green-500/50 to-transparent shadow-[0_0_10px_rgba(74,222,128,0.3)]"></div>
       </nav>
 
-      {/* منو موبایل - از سمت راست باز می‌شود */}
+      {/* منو موبایل */}
       <div
         className={`md:hidden fixed top-0 right-0 w-80 h-full bg-gray-950 z-50 shadow-[-10px_0_50px_rgba(0,0,0,0.8)] border-l border-gray-800/80 transform transition-transform duration-300 ease-out flex flex-col justify-between ${
           open ? 'translate-x-0' : 'translate-x-full'
@@ -138,9 +242,47 @@ export default function Navbar() {
             </button>
           </div>
 
+          {/* اطلاعات کاربر در موبایل در صورت لاگین */}
+          {isLoggedIn && user && (
+            <div className="p-4 border-b border-gray-800 bg-gray-900/40 flex flex-col gap-2.5">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-green-500/20 border border-green-500/40 flex items-center justify-center text-green-400">
+                  <User className="w-5 h-5" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-sm font-bold text-white">{user.name || user.username}</span>
+                  <span className="text-xs text-gray-400 font-mono truncate">{user.email}</span>
+                </div>
+              </div>
+
+              {/* دکمه‌های پنل‌ها در منوی موبایل */}
+              <div className="flex flex-col gap-1.5 mt-1">
+                <Link
+                  href="/panel"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-gray-300 hover:text-white bg-gray-900/80 rounded-xl border border-gray-800"
+                >
+                  <UserCircle className="w-4 h-4 text-green-400" />
+                  <span>پنل کاربری من</span>
+                </Link>
+
+                {user.role === 'ADMIN' && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-xl"
+                  >
+                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                    <span>پنل مدیریت سایت</span>
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* لینک‌های منو موبایل */}
           <div className="flex flex-col gap-1.5 p-4">
-            {navLinks.map((link, index) => {
+            {navLinks.map((link) => {
               const Icon = link.icon;
               return (
                 <Link
@@ -159,26 +301,39 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* دکمه‌های ورود و ثبت‌نام در پایین منو موبایل */}
+        {/* پایین منو موبایل */}
         <div className="p-4 border-t border-gray-800/80 bg-gray-950/80">
-          <div className="flex flex-col gap-2.5">
-            <Link
-              href="/login"
-              className="px-4 py-3 bg-gray-900 text-gray-300 hover:text-white font-bold rounded-xl hover:bg-gray-800 transition-all duration-200 text-center border border-gray-800 flex items-center justify-center gap-2 text-sm"
-              onClick={() => setOpen(false)}
+          {isLoggedIn && user ? (
+            <button
+              onClick={() => {
+                setOpen(false);
+                logout();
+              }}
+              className="w-full px-4 py-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 font-bold rounded-xl border border-red-500/30 transition-all flex items-center justify-center gap-2 text-sm cursor-pointer"
             >
-              <LogIn className="w-4 h-4 text-green-400" />
-              <span>ورود به حساب کاربری</span>
-            </Link>
-            <Link
-              href="/register"
-              className="px-4 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-black font-black rounded-xl hover:from-green-400 hover:to-emerald-400 transition-all duration-200 shadow-[0_0_20px_rgba(74,222,128,0.3)] text-center flex items-center justify-center gap-2 text-sm"
-              onClick={() => setOpen(false)}
-            >
-              <UserPlus className="w-4 h-4" />
-              <span>ثبت‌نام رایگان</span>
-            </Link>
-          </div>
+              <LogOut className="w-4 h-4" />
+              <span>خروج از حساب کاربری</span>
+            </button>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              <Link
+                href="/login"
+                className="px-4 py-3 bg-gray-900 text-gray-300 hover:text-white font-bold rounded-xl hover:bg-gray-800 transition-all duration-200 text-center border border-gray-800 flex items-center justify-center gap-2 text-sm"
+                onClick={() => setOpen(false)}
+              >
+                <LogIn className="w-4 h-4 text-green-400" />
+                <span>ورود به حساب کاربری</span>
+              </Link>
+              <Link
+                href="/register"
+                className="px-4 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-black font-black rounded-xl hover:from-green-400 hover:to-emerald-400 transition-all duration-200 shadow-[0_0_20px_rgba(74,222,128,0.3)] text-center flex items-center justify-center gap-2 text-sm"
+                onClick={() => setOpen(false)}
+              >
+                <UserPlus className="w-4 h-4" />
+                <span>ثبت‌نام رایگان</span>
+              </Link>
+            </div>
+          )}
         </div>
       </div>
 

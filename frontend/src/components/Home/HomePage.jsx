@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import BackgroundGlow from "./BackgroundGlow";
 import HeroSection from "./HeroSection";
 import StatsSection from "./StatsSection";
@@ -13,26 +13,65 @@ export default function HomePage() {
   const [activeTab, setActiveTab] = useState("popular");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("همه");
+  const [backendGames, setBackendGames] = useState([]);
+
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/v1";
+
+  // بارگذاری بازی‌های ذخیره شده در دیتابیس
+  useEffect(() => {
+    async function loadCatalog() {
+      try {
+        const res = await fetch(`${API_URL}/catalog`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            setBackendGames(data);
+          }
+        }
+      } catch {
+        // ادامه
+      }
+    }
+
+    loadCatalog();
+  }, [API_URL]);
+
+  // ترکیب بازی‌های بک‌اند با دیتا
+  const allGames = useMemo(() => {
+    if (backendGames.length > 0) {
+      return backendGames;
+    }
+    return GAMES;
+  }, [backendGames]);
 
   const filteredGames = useMemo(() => {
-    return GAMES.filter((game) => {
-      const matchesSearch =
-        game.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        game.category.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesCategory =
-        selectedCategory === "همه" || game.category.includes(selectedCategory);
-      return matchesSearch && matchesCategory;
-    }).sort((a, b) => {
-      if (activeTab === "popular") {
-        return b.viewCount - a.viewCount;
-      } else if (activeTab === "latest") {
-        return parseInt(b.releaseDate) - parseInt(a.releaseDate);
-      } else if (activeTab === "top_rated") {
-        return b.criticScore - a.criticScore;
-      }
-      return 0;
-    });
-  }, [searchQuery, selectedCategory, activeTab]);
+    return allGames
+      .filter((game) => {
+        const title = game.title || "";
+        const genres = Array.isArray(game.genres)
+          ? game.genres.join(" ")
+          : game.category?.title || game.category || "";
+
+        const matchesSearch =
+          title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          genres.toLowerCase().includes(searchQuery.toLowerCase());
+
+        const matchesCategory =
+          selectedCategory === "همه" || genres.includes(selectedCategory);
+
+        return matchesSearch && matchesCategory;
+      })
+      .sort((a, b) => {
+        if (activeTab === "popular") {
+          return (b.viewsCount || 1000) - (a.viewsCount || 1000);
+        } else if (activeTab === "latest") {
+          return new Date(b.createdAt || b.releaseDate || 0) - new Date(a.createdAt || a.releaseDate || 0);
+        } else if (activeTab === "top_rated") {
+          return (Number(b.ratingAverage) || Number(b.criticScore) || 0) - (Number(a.ratingAverage) || Number(a.criticScore) || 0);
+        }
+        return 0;
+      });
+  }, [allGames, searchQuery, selectedCategory, activeTab]);
 
   const handleResetFilters = () => {
     setSearchQuery("");
@@ -56,7 +95,7 @@ export default function HomePage() {
 
         <StatsSection />
 
-        <FeaturedGames />
+        <FeaturedGames games={backendGames} />
 
         <GamesListSection
           activeTab={activeTab}

@@ -11,6 +11,10 @@ const schema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    tagline: {
+      type: String,
+      default: "",
+    },
     description: {
       type: String,
       required: true,
@@ -27,6 +31,10 @@ const schema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    trailer: {
+      type: String,
+      default: "",
+    },
     genres: {
       type: [String],
       required: true,
@@ -37,11 +45,15 @@ const schema = new mongoose.Schema(
     },
     publisher: {
       type: String,
-      required: true,
+      default: "",
     },
     developer: {
       type: String,
-      required: true,
+      default: "",
+    },
+    engine: {
+      type: String,
+      default: "",
     },
     releaseDate: {
       type: String,
@@ -49,19 +61,49 @@ const schema = new mongoose.Schema(
     },
     price: {
       type: Number,
-      required: true,
+      default: 0,
     },
+    // نمره منتقدین (نمره کلی)
     ratingAverage: {
       type: Number,
-      required: true,
+      default: 8.5,
+    },
+    // نمره اختصاصی تیم گیم‌هاب
+    siteScore: {
+      type: Number,
+      default: 9.0,
+    },
+    // نمره متارنک / متاکریتیک (از ۱۰۰)
+    metaScore: {
+      type: Number,
+      default: 88,
+    },
+    // تفکیک نمرات ۴ گانه (گرافیک، گیم‌پلی، داستان، صداگذاری)
+    scoreBreakdown: {
+      graphics: { type: Number, default: 8.5 },
+      gameplay: { type: Number, default: 8.5 },
+      story: { type: Number, default: 8.5 },
+      soundtrack: { type: Number, default: 8.5 },
+    },
+    pros: {
+      type: [String],
+      default: [],
+    },
+    cons: {
+      type: [String],
+      default: [],
+    },
+    verdict: {
+      type: String,
+      default: "",
     },
     commentCount: {
       type: Number,
-      required: true,
+      default: 0,
     },
     ratingCount: {
       type: Number,
-      required: true,
+      default: 1,
     },
     status: {
       type: String,
@@ -73,21 +115,32 @@ const schema = new mongoose.Schema(
       default: "",
     },
     systemRequirements: {
-      minimum: String,
-      recommended: String,
+      minimum: {
+        os: { type: String, default: "Windows 10 64-bit" },
+        cpu: { type: String, default: "" },
+        ram: { type: String, default: "8 GB RAM" },
+        gpu: { type: String, default: "" },
+        storage: { type: String, default: "" },
+      },
+      recommended: {
+        os: { type: String, default: "Windows 11 64-bit" },
+        cpu: { type: String, default: "" },
+        ram: { type: String, default: "16 GB RAM" },
+        gpu: { type: String, default: "" },
+        storage: { type: String, default: "" },
+      },
     },
-
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Category",
-      required: true,
+      required: false,
+      default: null,
     },
-  
     creator: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
-  },
+    },
   },
   {
     timestamps: true,
@@ -99,8 +152,5 @@ schema.virtual("comments", {
   localField: "_id",
   foreignField: "game",
 });
-
-
-
 
 module.exports = mongoose.model("Game", schema);

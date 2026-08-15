@@ -3,76 +3,57 @@
 import { useState } from 'react';
 import './FAQPage.css';
 import { HelpCircle, Plus, Minus, Gamepad2 } from 'lucide-react';
+import Link from 'next/link';
 
 export default function FAQPage() {
   const [openFaq, setOpenFaq] = useState(null);
 
   const faqs = [
     {
-      question: 'چطور می‌تونم ثبت‌نام کنم؟',
+      question: 'چطور می‌تونم در گیم‌هاب ثبت‌نام کنم؟',
       answer:
-        'برای ثبت‌نام، روی دکمه "ثبت‌نام" در بالای صفحه کلیک کن. فقط کافیه یه ایمیل، یوزرنیم و پسورد وارد کنی. می‌تونی با Google یا Discord هم وارد بشی که خیلی سریع‌تره!',
+        'برای ثبت‌نام، روی دکمه "ثبت‌نام" در بالای صفحه کلیک کنید. اطلاعات خودتون (نام، نام کاربری، ایمیل، شماره تماس و رمز عبور) رو وارد کنید. بعد از زدن دکمه دریافت کد، یک کد تایید ۵ رقمی به ایمیلتون ارسال میشه که با وارد کردن اون در عرض چند ثانیه حسابتون فعال و وارد سایت میشید!',
     },
     {
-      question: 'پسوردم رو فراموش کردم، چیکار کنم؟',
+      question: 'اگر رمز عبورم رو فراموش کردم، چیکار کنم؟',
       answer:
-        'نگران نباش! روی صفحه ورود، لینک "فراموشی رمز عبور" رو کلیک کن. یه ایمیل برات می‌فرستیم که با اون می‌تونی پسورد جدید بسازی. حتماً ایمیل Spam رو هم چک کن!',
+        'خیلی راحت! در صفحه ورود روی گزینه "فراموشی رمز عبور" بزنید و ایمیل حسابتون رو وارد کنید. یک کد تایید ۵ رقمی به ایمیلتون ارسال میشه که با وارد کردن اون می‌تونید سریعاً رمز عبور جدیدتون رو ثبت کنید.',
     },
     {
-      question: 'می‌تونم اکانتم رو حذف کنم؟',
+      question: 'کد تایید ایمیل (OTP) چقدر اعتبار داره؟',
       answer:
-        'بله، می‌تونی هر موقع خواستی اکانتت رو حذف کنی. برو به تنظیمات حساب کاربری، پایین صفحه گزینه "حذف حساب" رو پیدا می‌کنی. یادت باشه این کار برگشت نداره و تمام اطلاعاتت حذف میشه!',
+        'کدهای تایید ارسالی برای ثبت‌نام و بازیابی رمز عبور به مدت ۲ دقیقه معتبر هستند. اگر در این مدت کد رو وارد نکنید، می‌تونید بعد از پایان تایمر روی دکمه "ارسال مجدد کد تایید" کلیک کنید.',
     },
     {
-      question: 'چطور می‌تونم نقد بنویسم؟',
+      question: 'آیا امنیت حساب و اطلاعات من در گیم‌هاب تضمین شده است؟',
       answer:
-        'اول باید وارد حسابت بشی. بعد برو به صفحه بازی مورد نظرت، پایین صفحه بخش "نظرات و امتیازها" رو می‌بینی. روی "نوشتن نقد" کلیک کن و نظرت رو با امتیاز (از 1 تا 10) بنویس. فقط یادت باشه احترام رو رعایت کنی!',
+        'بله، ۱۰۰٪! ما از نشست‌های امن مبتنی بر HttpOnly Cookie و توکن‌های استاندارد JWT استفاده می‌کنیم؛ همچنین رمزهای عبور با الگوریتم قدرتمند bcrypt هش شده و اطلاعات شخصی و شماره تماس شما به صورت کاملاً ایمن نگهداری می‌شوند.',
     },
     {
-      question: 'آیا نقدهام بررسی میشن؟',
+      question: 'چطور می‌تونم برای بازی‌ها نظر یا امتیاز ثبت کنم؟',
       answer:
-        'بله! تیم ما قبل از انتشار، نقدها رو بررسی می‌کنه تا مطمئن بشه توهین، اسپم یا محتوای نامناسب نداشته باشه. این کار معمولاً کمتر از 24 ساعت طول می‌کشه. هدف ما حفظ کیفیت و احترام توی کامیونیتی‌مونه!',
+        'کافیه وارد حساب کاربری خودتون بشید، وارد صفحه بازی مورد نظرتون بشید و در بخش نظرات، امتیاز و نقد و تجربه‌تون رو به اشتراک بذارید تا بقیه گیمرها هم ازش استفاده کنن.',
     },
     {
-      question: 'می‌تونم نقدم رو ویرایش کنم؟',
+      question: 'چطور به پنل کاربری دسترسی داشته باشم؟',
       answer:
-        'بله! برو به پروفایلت، بخش "نقدهای من" رو انتخاب کن. روی نقدی که می‌خوای کلیک کن و گزینه "ویرایش" رو می‌بینی. می‌تونی هر زمان که خواستی نقد یا امتیازت رو تغییر بدی.',
+        'کافیه وارد حسابتون بشید و روی نام خودتون در نوبار بالای صفحه کلیک کنید؛ سپس گزینه "پنل کاربری من" رو انتخاب کنید تا به بخش مدیریت حساب و فعالیت‌هاتون دسترسی داشته باشید.',
     },
     {
-      question: 'چرا بعضی بازی‌ها رو ندارید؟',
+      question: 'چرا بعضی از بازی‌ها هنوز در سایت قرار نگرفتن؟',
       answer:
-        'ما داریم مرتب بازی‌های جدید اضافه می‌کنیم! اگه بازی خاصی رو نمی‌بینی، می‌تونی از طریق فرم "درخواست بازی" بهمون بگی. اولویت‌بندی بر اساس درخواست کاربرا و محبوبیت بازیه.',
+        'تیم ما به صورت روزانه بازی‌های جدید، کرک‌شده و مقالات جذاب رو اضافه می‌کنه. اگر بازی خاصی مد نظرتونه، می‌تونید از بخش پشتیبانی یا تماس با ما بهمون پیشنهاد بدید تا در سریع‌ترین زمان ممکن اضافه‌ش کنیم.',
     },
     {
-      question: 'اطلاعات بازی‌ها از کجا میاد؟',
+      question: 'اطلاعات و سیستم مورد نیاز بازی‌ها چطور جمع‌آوری میشه؟',
       answer:
-        'اطلاعات رو از منابع معتبر مثل سایت‌های رسمی بازی‌ها، ناشران و پایگاه‌های داده بین‌المللی جمع‌آوری می‌کنیم. همچنین تیم ما دستی این اطلاعات رو بررسی و به‌روز نگه می‌داره.',
-    },
-    {
-      question: 'سایت برام کند لود میشه، چرا؟',
-      answer:
-        'این می‌تونه به خاطر اینترنت ضعیف، کش مرورگر یا افزونه‌ها باشه. سعی کن کش مرورگرت رو پاک کنی یا از مرورگر دیگه‌ای امتحان کن. اگه مشکل ادامه داشت، با پشتیبانی تماس بگیر تا بررسی کنیم.',
-    },
-    {
-      question: 'در موبایل مشکل دارم، چیکار کنم؟',
-      answer:
-        'سایت ما کاملاً responsive هست و باید روی موبایل خوب کار کنه. اگه مشکلی داری، مرورگرت رو آپدیت کن، کش رو پاک کن یا از Chrome/Safari استفاده کن. اگه باز مشکل داری، حتماً بهمون اطلاع بده!',
-    },
-    {
-      question: 'اطلاعات من ایمنه؟',
-      answer:
-        'بله! ما از رمزنگاری SSL/TLS استفاده می‌کنیم و پسوردها به صورت hash شده ذخیره میشن. هیچ‌وقت پسوردت رو به صورت متنی نگه نمی‌داریم. سرورهای ما هم محافظت شده‌ان و فقط تیم مجاز دسترسی داره.',
-    },
-    {
-      question: 'اطلاعاتم رو می‌فروشید؟',
-      answer:
-        'قطعاً نه! ما هیچ‌وقت اطلاعات شخصیت رو نمی‌فروشیم. حریم خصوصیت برامون خیلی مهمه. برای اطلاعات بیشتر، صفحه "حریم خصوصی" رو بخون.',
+        'اطلاعات و سیستم‌های حداقل و پیشنهادی بازی‌ها از مراجع رسمی توسعه‌دهندگان، ناشران و پایگاه‌های داده معتبر بین‌المللی با دقت بالا جمع‌آوری و بومی‌سازی میشن.',
     },
   ];
 
   return (
     <div className="min-h-screen bg-black text-white" dir="rtl">
-      {/* دکوراسیون پس‌زمینه */}
+      {/* دکوراسیون پس‌زمینه نئونی */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-20 right-20 w-96 h-96 bg-green-500/10 rounded-full blur-3xl animate-pulse"></div>
         <div
@@ -91,55 +72,54 @@ export default function FAQPage() {
             سوالات متداول
           </h1>
           <p className="text-gray-400 text-lg sm:text-xl max-w-3xl mx-auto">
-            جواب سوالات رایجت رو اینجا پیدا کن
+            پاسخ سریع به متداول‌ترین سوالات و راهنمای بخش‌های مختلف گیم‌هاب
           </p>
         </div>
 
-        {/* سوالات */}
-        <div>
+        {/* لیست سوالات */}
+        <div className="flex flex-col gap-3.5 sm:gap-4 mb-16">
           {faqs.map((faq, index) => {
             const isOpen = openFaq === index;
 
             return (
               <div
                 key={index}
-                // className={`bg-gray-900/30 backdrop-blur-sm border-2 mt-11 rounded-2xl transition-all duration-300 ${
-                //   isOpen
-                //     ? 'border-green-500/50'
-                //     : 'border-gray-800 hover:border-gray-700'
-                // }`}
-                className=" mt-4 bg-gray-900/30 backdrop-blur-sm border-2 border-gray-800 hover:border-gray-700 rounded-2xl transition-all duration-300"
+                className={`bg-gray-900/40 backdrop-blur-sm border rounded-2xl transition-all duration-300 overflow-hidden ${
+                  isOpen
+                    ? 'border-green-500/40 shadow-[0_0_25px_rgba(74,222,128,0.1)]'
+                    : 'border-gray-800/80 hover:border-gray-700'
+                }`}
               >
                 <button
                   onClick={() => setOpenFaq(isOpen ? null : index)}
-                  className="flex w-full p-4"
+                  className="flex items-center justify-between w-full p-4 sm:p-5 text-right cursor-pointer"
                 >
                   <h3
-                    className={`text-xl font-black flex-1 transition-colors ${
+                    className={`text-base sm:text-lg font-bold flex-1 transition-colors ${
                       isOpen ? 'text-green-400' : 'text-white'
                     }`}
                   >
                     {faq.question}
                   </h3>
                   <div
-                    className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center mr-4 transition-all ${
+                    className={`flex-shrink-0 w-8 h-8 rounded-xl flex items-center justify-center mr-3 transition-all ${
                       isOpen
                         ? 'bg-green-500/20 text-green-400'
                         : 'bg-gray-800 text-gray-400'
                     }`}
                   >
                     {isOpen ? (
-                      <Minus className="w-5 h-5" />
+                      <Minus className="w-4 h-4" />
                     ) : (
-                      <Plus className="w-5 h-5" />
+                      <Plus className="w-4 h-4" />
                     )}
                   </div>
                 </button>
 
                 {isOpen && (
-                  <div className="px-6 pb-6 animate-fadeIn">
-                    <div className="bg-gray-800/30 rounded-xl p-6 border border-gray-700">
-                      <p className="text-gray-300 leading-relaxed">
+                  <div className="px-4 sm:px-5 pb-5">
+                    <div className="bg-gray-950/60 rounded-xl p-4 sm:p-5 border border-gray-800/60">
+                      <p className="text-gray-300 leading-relaxed text-sm sm:text-base">
                         {faq.answer}
                       </p>
                     </div>
@@ -150,22 +130,22 @@ export default function FAQPage() {
           })}
         </div>
 
-        {/* بخش تماس */}
-        <div className=" bg-gradient-to-r from-gray-900/50 to-gray-800/50 backdrop-blur-sm border border-gray-800 rounded-2xl p-10 text-center custom">
-          <div className="max-w-3xl mx-auto">
+        {/* بخش تماس و پشتیبانی */}
+        <div className="bg-gradient-to-r from-green-500/10 via-emerald-500/10 to-green-500/10 backdrop-blur-sm border border-green-500/30 rounded-3xl p-8 sm:p-12 text-center">
+          <div className="max-w-2xl mx-auto">
             <Gamepad2 className="w-12 h-12 text-green-400 mx-auto mb-4" />
-            <h3 className="text-3xl font-black text-white mb-4">
-              سوالت اینجا نبود؟
+            <h3 className="text-2xl sm:text-3xl font-black text-white mb-3">
+              پاسخ سوالت رو پیدا نکردی؟
             </h3>
-            <p className="text-gray-400 text-lg mb-8">
-              تیم پشتیبانی ما آماده کمکه! هر سوالی داری، ازمون بپرس
+            <p className="text-gray-400 text-sm sm:text-base mb-6">
+              تیم پشتیبانی گیم‌هاب همیشه آماده پاسخگویی و راهنمایی شماست!
             </p>
-            <a
+            <Link
               href="/support"
-              className="inline-block bg-gradient-to-r from-green-500 to-emerald-500 text-black mb-4 px-8 py-4 rounded-xl font-black hover:from-green-400 hover:to-emerald-400 transition-all duration-300 shadow-[0_0_30px_rgba(74,222,128,0.3)] hover:scale-105"
+              className="inline-block bg-gradient-to-r from-green-500 to-emerald-500 text-black px-8 py-3.5 rounded-xl font-black hover:from-green-400 hover:to-emerald-400 transition-all duration-300 shadow-[0_0_30px_rgba(74,222,128,0.3)] hover:scale-105"
             >
               تماس با پشتیبانی
-            </a>
+            </Link>
           </div>
         </div>
       </div>

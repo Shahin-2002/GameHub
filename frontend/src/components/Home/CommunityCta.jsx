@@ -1,7 +1,17 @@
+'use client';
+
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 export default function CommunityCta() {
+  const { isLoggedIn, user } = useAuth();
+
+  // اگر کاربر لاگین بود، این بخش نمایش داده نمی‌شود
+  if (isLoggedIn && user) {
+    return null;
+  }
+
   return (
     <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-gray-900 via-gray-900 to-green-950/40 border border-gray-800 p-8 sm:p-12 text-center">
       <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-green-500/10 rounded-full blur-3xl"></div>
