@@ -75,7 +75,7 @@ exports.create = async (req, res) => {
   }
 };
 
-// رای دادن (Upvote / Like) به درخواست بازی
+// رای دادن (Upvote / Like) به درخواست بازی - فقط کاربران لاگین شده
 exports.vote = async (req, res) => {
   try {
     const { id } = req.params;
@@ -88,36 +88,37 @@ exports.vote = async (req, res) => {
       return res.status(404).json({ message: "درخواست یافت نشد" });
     }
 
-    let userId = null;
-    const token = req.cookies?.token || (req.headers.authorization ? req.headers.authorization.split(" ")[1] : null);
-    if (token) {
-      try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        userId = decoded.id;
-      } catch {}
+    const userId = req.user?._id;
+    if (!userId) {
+      return res.status(401).json({ message: "برای رای دادن باید وارد حساب کاربری خود شوید." });
     }
 
+    if (!Array.isArray(request.voters)) {
+      request.voters = [];
+    }
+
+    const hasVoted = request.voters.some((v) => v.toString() === userId.toString());
     let voted = false;
-    if (userId && request.voters.includes(userId)) {
+
+    if (hasVoted) {
       // لغو رای
-      request.votes = Math.max(0, request.votes - 1);
       request.voters = request.voters.filter((v) => v.toString() !== userId.toString());
+      request.votes = request.voters.length;
       voted = false;
     } else {
       // ثبت رای
-      request.votes += 1;
-      if (userId) {
-        request.voters.push(userId);
-      }
+      request.voters.push(userId);
+      request.votes = request.voters.length;
       voted = true;
     }
 
     await request.save();
 
     return res.status(200).json({
-      message: voted ? "رای شما ثبت شد" : "رای شما برداشته شد",
+      message: voted ? "رای شما با موفقیت ثبت شد." : "رای شما با موفقیت برداشته شد.",
       votes: request.votes,
       voted: voted,
+      voters: request.voters,
       request: request,
     });
   } catch (err) {

@@ -76,6 +76,14 @@ export default function RequestGamePage() {
 
   // هندلر لایک و رای دادن
   const handleVote = async (requestId) => {
+    if (!isLoggedIn) {
+      showErrorAlert(
+        'ورود به حساب الزامی است',
+        'برای رای دادن یا لغو رای به درخواست‌های بازی، لطفاً ابتدا وارد حساب کاربری خود شوید.'
+      );
+      return;
+    }
+
     try {
       const res = await fetch(`${API_URL}/game-requests/${requestId}/vote`, {
         method: 'PUT',
@@ -86,7 +94,9 @@ export default function RequestGamePage() {
         showToast('success', data.message || 'رای شما ثبت شد!');
         setRequestsList((prev) =>
           prev.map((item) =>
-            item._id === requestId ? { ...item, votes: data.votes } : item
+            item._id === requestId
+              ? { ...item, votes: data.votes, voters: data.voters || item.voters }
+              : item
           )
         );
       } else {
@@ -349,34 +359,50 @@ export default function RequestGamePage() {
                 )}
 
                 {!isLoadingRequests &&
-                  requestsList.map((req) => (
-                    <div
-                      key={req._id}
-                      className="p-3.5 bg-gray-950/70 border border-gray-800/80 rounded-2xl flex items-center justify-between gap-3 hover:border-gray-700 transition-all"
-                    >
-                      <div className="flex flex-col gap-1 overflow-hidden">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm text-white truncate">{req.title}</span>
-                          <span className="text-[10px] px-2 py-0.5 bg-green-500/10 text-green-400 border border-green-500/20 rounded-md shrink-0">
-                            {req.platform}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 text-xs text-gray-400">
-                          <span className="truncate">{req.requestTypeLabel || req.requestType}</span>
-                          <span>•</span>
-                          {getStatusBadge(req.status)}
-                        </div>
-                      </div>
+                  requestsList.map((req) => {
+                    const currentUserId = user?._id || user?.id;
+                    const hasVoted = Boolean(
+                      currentUserId &&
+                        Array.isArray(req.voters) &&
+                        req.voters.some((v) => (v._id || v).toString() === currentUserId.toString())
+                    );
 
-                      <button
-                        onClick={() => handleVote(req._id)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer bg-gray-900 text-gray-300 hover:text-white hover:bg-gray-800 border border-gray-800 active:scale-95"
+                    return (
+                      <div
+                        key={req._id}
+                        className="p-3.5 bg-gray-950/70 border border-gray-800/80 rounded-2xl flex items-center justify-between gap-3 hover:border-gray-700 transition-all"
                       >
-                        <ThumbsUp className="w-3.5 h-3.5 text-green-400" />
-                        <span className="text-white font-mono">{req.votes || 1}</span>
-                      </button>
-                    </div>
-                  ))}
+                        <div className="flex flex-col gap-1 overflow-hidden">
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-sm text-white truncate">{req.title}</span>
+                            <span className="text-[10px] px-2 py-0.5 bg-green-500/10 text-green-400 border border-green-500/20 rounded-md shrink-0">
+                              {req.platform}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 text-xs text-gray-400">
+                            <span className="truncate">{req.requestTypeLabel || req.requestType}</span>
+                            <span>•</span>
+                            {getStatusBadge(req.status)}
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={() => handleVote(req._id)}
+                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer border active:scale-95 ${
+                            hasVoted
+                              ? 'bg-green-500/20 text-green-400 border-green-500/50 shadow-[0_0_12px_rgba(74,222,128,0.2)]'
+                              : 'bg-gray-900 text-gray-300 hover:text-white hover:bg-gray-800 border-gray-800'
+                          }`}
+                          title={hasVoted ? 'برای لغو رای کلیک کنید' : 'رای دادن به این درخواست'}
+                        >
+                          <ThumbsUp className={`w-3.5 h-3.5 ${hasVoted ? 'text-green-400 fill-green-400/20' : 'text-gray-400'}`} />
+                          <span className={`font-mono ${hasVoted ? 'text-green-400 font-black' : 'text-white'}`}>
+                            {req.votes ?? 0}
+                          </span>
+                        </button>
+                      </div>
+                    );
+                  })}
               </div>
             </div>
 

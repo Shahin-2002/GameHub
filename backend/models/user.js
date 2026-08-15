@@ -28,7 +28,16 @@ const schema = new mongoose.Schema({
         enum: ['USER', 'ADMIN'],
         default: 'USER'
     },
-   
+    bookmarks: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Game'
+        }
+    ],
+    avatar: {
+        type: String,
+        default: ''
+    }
 } , {
     timestamps: true
 });

@@ -11,7 +11,7 @@ router
 
 router
   .route("/:id/vote")
-  .put(requestController.vote);
+  .put(authMiddleware, requestController.vote);
 
 router
   .route("/:id/status")

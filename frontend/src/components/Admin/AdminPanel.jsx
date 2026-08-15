@@ -37,6 +37,9 @@ import {
   Send,
   MessageSquare,
   Flame,
+  CornerDownLeft,
+  AlertTriangle,
+  MessageCircle,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
@@ -45,12 +48,15 @@ import { showSuccessAlert, showErrorAlert, showToast } from '@/utils/swal';
 export default function AdminPanel() {
   const { user, isLoggedIn, isLoading: isAuthLoading, logout } = useAuth();
 
-  const [activeTab, setActiveTab] = useState('overview'); // overview, games, categories, users, requests
+  const [activeTab, setActiveTab] = useState('overview'); // overview, games, categories, users, requests, comments
   const [games, setGames] = useState([]);
   const [categories, setCategories] = useState([]);
   const [usersList, setUsersList] = useState([]);
   const [gameRequests, setGameRequests] = useState([]);
+  const [commentsList, setCommentsList] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
+  const [selectedRequestModal, setSelectedRequestModal] = useState(null);
+  const [selectedCommentModal, setSelectedCommentModal] = useState(null);
 
   // جستجو در تب‌ها
   const [searchTerm, setSearchTerm] = useState('');
@@ -250,12 +256,66 @@ export default function AdminPanel() {
     }
   };
 
+  // دریافت نظرات کاربران برای پنل ادمین
+  const fetchComments = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_URL}/comments/admin`, {
+        credentials: 'include',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setCommentsList(Array.isArray(data) ? data : []);
+      }
+    } catch {
+      // ادامه
+    }
+  }, [API_URL]);
+
+  // تغییر وضعیت تایید/رد نظر توسط ادمین
+  const handleUpdateCommentStatus = async (commentId, isAccepted) => {
+    try {
+      const res = await fetch(`${API_URL}/comments/${commentId}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ isAccepted }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast('success', data.message || 'وضعیت نظر به‌روزرسانی شد.');
+        fetchComments();
+      } else {
+        showErrorAlert('خطا', data.message || 'خطا در تغییر وضعیت نظر');
+      }
+    } catch {
+      showErrorAlert('خطا', 'خطای سرور در تایید یا رد نظر');
+    }
+  };
+
+  // حذف نظر توسط ادمین
+  const handleDeleteComment = async (commentId) => {
+    try {
+      const res = await fetch(`${API_URL}/comments/${commentId}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      if (res.ok) {
+        showToast('success', 'دیدگاه با موفقیت حذف شد.');
+        fetchComments();
+      } else {
+        showErrorAlert('خطا', 'خطا در حذف دیدگاه');
+      }
+    } catch {
+      showErrorAlert('خطا', 'خطای سرور');
+    }
+  };
+
   // بارگذاری کلیه اطلاعات
   const loadAllData = useCallback(async () => {
     setLoadingData(true);
-    await Promise.all([fetchGames(), fetchCategories(), fetchUsers(), fetchGameRequests()]);
+    await Promise.all([fetchGames(), fetchCategories(), fetchUsers(), fetchGameRequests(), fetchComments()]);
     setLoadingData(false);
-  }, [fetchGames, fetchCategories, fetchUsers, fetchGameRequests]);
+  }, [fetchGames, fetchCategories, fetchUsers, fetchGameRequests, fetchComments]);
 
   useEffect(() => {
     if (isLoggedIn && user?.role === 'ADMIN') {
@@ -758,11 +818,10 @@ export default function AdminPanel() {
         <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-6 scrollbar-none">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'overview'
+            className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer whitespace-nowrap ${activeTab === 'overview'
                 ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-black shadow-[0_0_20px_rgba(74,222,128,0.3)]'
                 : 'bg-gray-900/60 text-gray-400 hover:text-white border border-gray-800'
-            }`}
+              }`}
           >
             <Activity className="w-4 h-4" />
             <span>داشبورد و آمار کلی</span>
@@ -770,11 +829,10 @@ export default function AdminPanel() {
 
           <button
             onClick={() => setActiveTab('games')}
-            className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'games'
+            className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer whitespace-nowrap ${activeTab === 'games'
                 ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-black shadow-[0_0_20px_rgba(74,222,128,0.3)]'
                 : 'bg-gray-900/60 text-gray-400 hover:text-white border border-gray-800'
-            }`}
+              }`}
           >
             <Gamepad2 className="w-4 h-4" />
             <span>مدیریت بازی‌ها ({games.length})</span>
@@ -782,11 +840,10 @@ export default function AdminPanel() {
 
           <button
             onClick={() => setActiveTab('categories')}
-            className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'categories'
+            className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer whitespace-nowrap ${activeTab === 'categories'
                 ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-black shadow-[0_0_20px_rgba(74,222,128,0.3)]'
                 : 'bg-gray-900/60 text-gray-400 hover:text-white border border-gray-800'
-            }`}
+              }`}
           >
             <FolderTree className="w-4 h-4" />
             <span>دسته‌بندی‌ها ({categories.length})</span>
@@ -794,11 +851,10 @@ export default function AdminPanel() {
 
           <button
             onClick={() => setActiveTab('users')}
-            className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'users'
+            className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer whitespace-nowrap ${activeTab === 'users'
                 ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-black shadow-[0_0_20px_rgba(74,222,128,0.3)]'
                 : 'bg-gray-900/60 text-gray-400 hover:text-white border border-gray-800'
-            }`}
+              }`}
           >
             <Users className="w-4 h-4" />
             <span>مدیریت کاربران ({usersList.length})</span>
@@ -806,17 +862,32 @@ export default function AdminPanel() {
 
           <button
             onClick={() => setActiveTab('requests')}
-            className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'requests'
+            className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer whitespace-nowrap ${activeTab === 'requests'
                 ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-black shadow-[0_0_20px_rgba(74,222,128,0.3)]'
                 : 'bg-gray-900/60 text-gray-400 hover:text-white border border-gray-800'
-            }`}
+              }`}
           >
             <Send className="w-4 h-4" />
             <span>درخواست‌های بازی ({gameRequests.length})</span>
             {gameRequests.filter((r) => r.status === 'pending').length > 0 && (
               <span className="px-1.5 py-0.5 bg-yellow-500 text-black rounded-full text-[10px] font-black animate-pulse">
                 {gameRequests.filter((r) => r.status === 'pending').length} جدید
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => setActiveTab('comments')}
+            className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer whitespace-nowrap ${activeTab === 'comments'
+                ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-black shadow-[0_0_20px_rgba(74,222,128,0.3)]'
+                : 'bg-gray-900/60 text-gray-400 hover:text-white border border-gray-800'
+              }`}
+          >
+            <MessageSquare className="w-4 h-4" />
+            <span>بررسی دیدگاه‌ها ({commentsList.length})</span>
+            {commentsList.filter((c) => c.isAccepted === 0).length > 0 && (
+              <span className="px-1.5 py-0.5 bg-yellow-500 text-black rounded-full text-[10px] font-black animate-pulse">
+                {commentsList.filter((c) => c.isAccepted === 0).length} در انتظار
               </span>
             )}
           </button>
@@ -1039,10 +1110,10 @@ export default function AdminPanel() {
                             <div className="flex flex-wrap gap-1 max-w-[200px]">
                               {Array.isArray(game.platforms)
                                 ? game.platforms.map((p, idx) => (
-                                    <span key={idx} className="px-1.5 py-0.5 bg-gray-800 text-gray-300 rounded text-[10px]">
-                                      {p}
-                                    </span>
-                                  ))
+                                  <span key={idx} className="px-1.5 py-0.5 bg-gray-800 text-gray-300 rounded text-[10px]">
+                                    {p}
+                                  </span>
+                                ))
                                 : game.platforms}
                             </div>
                           </td>
@@ -1188,11 +1259,10 @@ export default function AdminPanel() {
                         <td className="p-4 text-gray-400 font-mono">{u.phone || '-'}</td>
                         <td className="p-4">
                           <span
-                            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold ${
-                              u.role === 'ADMIN'
+                            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold ${u.role === 'ADMIN'
                                 ? 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/30'
                                 : 'bg-gray-800 text-gray-400'
-                            }`}
+                              }`}
                           >
                             {u.role === 'ADMIN' ? 'مدیر (ADMIN)' : 'کاربر عادی'}
                           </span>
@@ -1299,24 +1369,38 @@ export default function AdminPanel() {
                             👍 {req.votes || 1}
                           </span>
                         </td>
-                        <td className="p-4 max-w-[200px]">
-                          <p className="text-gray-400 text-xs truncate" title={req.description}>
-                            {req.description || '-'}
-                          </p>
+                        <td className="p-4 max-w-[220px]">
+                          {req.description ? (
+                            <div className="flex items-center gap-2">
+                              <p className="text-gray-400 text-xs truncate flex-1" title={req.description}>
+                                {req.description}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => setSelectedRequestModal(req)}
+                                className="px-2 py-1 bg-green-500/10 hover:bg-green-500/20 text-green-400 border border-green-500/30 rounded-lg text-[10px] font-bold shrink-0 transition-all cursor-pointer flex items-center gap-1"
+                                title="مشاهده کامل توضیحات و جزئیات"
+                              >
+                                <Eye className="w-3 h-3" />
+                                <span>مشاهده</span>
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-gray-600 text-xs">-</span>
+                          )}
                         </td>
                         <td className="p-4 text-center">
                           <select
                             value={req.status || 'pending'}
                             onChange={(e) => handleUpdateRequestStatus(req._id, e.target.value)}
-                            className={`p-1.5 rounded-xl text-xs font-bold border outline-none cursor-pointer ${
-                              req.status === 'completed'
+                            className={`p-1.5 rounded-xl text-xs font-bold border outline-none cursor-pointer ${req.status === 'completed'
                                 ? 'bg-green-500/20 text-green-400 border-green-500/40'
                                 : req.status === 'in-progress'
-                                ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/40'
-                                : req.status === 'rejected'
-                                ? 'bg-red-500/20 text-red-400 border-red-500/40'
-                                : 'bg-gray-800 text-gray-300 border-gray-700'
-                            }`}
+                                  ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/40'
+                                  : req.status === 'rejected'
+                                    ? 'bg-red-500/20 text-red-400 border-red-500/40'
+                                    : 'bg-gray-800 text-gray-300 border-gray-700'
+                              }`}
                           >
                             <option value="pending" className="bg-gray-950 text-gray-300">در صف بررسی</option>
                             <option value="in-progress" className="bg-gray-950 text-yellow-400">در حال نگارش</option>
@@ -1346,9 +1430,417 @@ export default function AdminPanel() {
                 </table>
               </div>
             </div>
+
+          </div>
+        )}
+
+        {/* ======================= تب ۶: مدیریت و بررسی دیدگاه‌های کاربران ======================= */}
+        {activeTab === 'comments' && (
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xl sm:text-2xl font-black text-white">بررسی و تایید دیدگاه‌های کاربران</h2>
+                <p className="text-gray-400 text-xs sm:text-sm">
+                  دیدگاه‌های ارسال شده توسط کاربران ابتدا باید توسط ادمین تایید شوند تا در صفحه بازی منتشر گردند.
+                </p>
+              </div>
+
+              <button
+                onClick={fetchComments}
+                className="flex items-center gap-2 px-4 py-2.5 bg-gray-900 hover:bg-gray-800 border border-gray-800 text-gray-300 rounded-xl text-xs font-bold transition-all self-start cursor-pointer"
+              >
+                <RefreshCw className="w-4 h-4 text-green-400" />
+                <span>تازه‌سازی دیدگاه‌ها</span>
+              </button>
+            </div>
+
+            {/* جدول دیدگاه‌ها */}
+            <div className="bg-gray-900/40 backdrop-blur-xl border border-gray-800 rounded-3xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-right text-xs">
+                  <thead className="bg-gray-950/80 text-gray-400 border-b border-gray-800">
+                    <tr>
+                      <th className="p-4">بازی مربوطه</th>
+                      <th className="p-4">کاربر نویسنده</th>
+                      <th className="p-4 text-center">نوع / وضعیت تگ</th>
+                      <th className="p-4 text-center">امتیاز</th>
+                      <th className="p-4">متن دیدگاه / ریپلای</th>
+                      <th className="p-4 text-center">تاریخ ارسال</th>
+                      <th className="p-4 text-center">وضعیت تایید</th>
+                      <th className="p-4 text-center">عملیات</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-800/60">
+                    {commentsList.map((cmt) => (
+                      <tr key={cmt._id} className="hover:bg-gray-800/30 transition-colors">
+                        <td className="p-4">
+                          <div className="font-bold text-white text-sm">
+                            {cmt.game?.title || 'بازی حذف شده'}
+                          </div>
+                          {cmt.game?.slug && (
+                            <Link
+                              href={`/games/${cmt.game.slug}`}
+                              target="_blank"
+                              className="text-green-400 hover:underline text-[10px] block mt-0.5"
+                            >
+                              مشاهده صفحه بازی
+                            </Link>
+                          )}
+                        </td>
+                        <td className="p-4">
+                          <div className="text-white font-bold">{cmt.user?.name || cmt.user?.username || 'کاربر'}</div>
+                          <div className="text-gray-500 text-[10px] font-mono">{cmt.user?.email || cmt.user?.username}</div>
+                        </td>
+
+                        {/* برچسب اسپویل و نوع دیدگاه */}
+                        <td className="p-4 text-center">
+                          <div className="flex flex-col items-center gap-1">
+                            {cmt.isSpoiler ? (
+                              <span className="px-2 py-0.5 bg-red-500/20 text-red-400 border border-red-500/40 rounded-lg text-[10px] font-bold flex items-center gap-1 shadow-[0_0_10px_rgba(239,68,68,0.2)]">
+                                <AlertTriangle className="w-3 h-3" />
+                                حاوی اسپویل
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 bg-gray-800 text-gray-400 rounded-lg text-[10px] font-bold">
+                                بدون اسپویل
+                              </span>
+                            )}
+
+                            {cmt.isAnswer && (
+                              <span className="px-2 py-0.5 bg-green-500/10 text-green-400 border border-green-500/30 rounded-lg text-[10px] font-bold flex items-center gap-1">
+                                <CornerDownLeft className="w-3 h-3" />
+                                پاسخ به کاربر
+                              </span>
+                            )}
+                          </div>
+                        </td>
+
+                        <td className="p-4 text-center">
+                          {!cmt.isAnswer ? (
+                            <span className="px-2 py-1 bg-yellow-500/10 text-yellow-400 border border-yellow-500/30 rounded-lg font-bold font-mono">
+                              ★ {cmt.score || 9} / ۱۰
+                            </span>
+                          ) : (
+                            <span className="text-gray-500 text-[11px]">-</span>
+                          )}
+                        </td>
+
+                        <td className="p-4 max-w-[280px]">
+                          <div className="space-y-1.5">
+                            {/* پیش‌نمایش کامنت والد در صورت ریپلای */}
+                            {cmt.isAnswer && cmt.mainComment && (
+                              <div className="p-2 bg-gray-950/80 rounded-xl border border-gray-800/80 text-[11px] text-gray-400 flex items-center gap-1.5 truncate">
+                                <CornerDownLeft className="w-3 h-3 text-green-400 shrink-0" />
+                                <span className="font-bold text-gray-300 shrink-0">
+                                  در پاسخ به {cmt.mainComment.user?.name || cmt.mainComment.user?.username || 'کاربر'}:
+                                </span>
+                                <span className="truncate text-gray-400">"{cmt.mainComment.body}"</span>
+                              </div>
+                            )}
+
+                            <div className="flex items-center gap-2">
+                              <p className="text-gray-200 text-xs truncate flex-1" title={cmt.body}>
+                                {cmt.body}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => setSelectedCommentModal(cmt)}
+                                className="px-2 py-1 bg-green-500/10 hover:bg-green-500/20 text-green-400 border border-green-500/30 rounded-lg text-[10px] font-bold shrink-0 transition-all cursor-pointer flex items-center gap-1"
+                                title="مشاهده متن کامل و جزئیات ریپلای"
+                              >
+                                <Eye className="w-3 h-3" />
+                                <span>بررسی</span>
+                              </button>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="p-4 text-center text-gray-400 text-[11px]">
+                          {new Date(cmt.createdAt).toLocaleDateString('fa-IR')}
+                        </td>
+                        <td className="p-4 text-center">
+                          <div className="flex items-center justify-center gap-1.5">
+                            {cmt.isAccepted === 1 ? (
+                              <span className="px-2.5 py-1 bg-green-500/15 text-green-400 border border-green-500/30 rounded-lg font-bold text-[11px]">
+                                منتشر شده
+                              </span>
+                            ) : cmt.isAccepted === -1 ? (
+                              <span className="px-2.5 py-1 bg-red-500/15 text-red-400 border border-red-500/30 rounded-lg font-bold text-[11px]">
+                                رد شده
+                              </span>
+                            ) : (
+                              <span className="px-2.5 py-1 bg-yellow-500/15 text-yellow-400 border border-yellow-500/30 rounded-lg font-bold text-[11px] animate-pulse">
+                                در انتظار تایید
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="p-4 text-center">
+                          <div className="flex items-center justify-center gap-1.5">
+                            {cmt.isAccepted !== 1 && (
+                              <button
+                                onClick={() => handleUpdateCommentStatus(cmt._id, 1)}
+                                className="px-2.5 py-1 bg-green-500/20 hover:bg-green-500/30 text-green-400 border border-green-500/40 rounded-lg text-xs font-bold transition-all cursor-pointer"
+                                title="تایید و انتشار دیدگاه"
+                              >
+                                تایید
+                              </button>
+                            )}
+
+                            {cmt.isAccepted !== -1 && (
+                              <button
+                                onClick={() => handleUpdateCommentStatus(cmt._id, -1)}
+                                className="px-2.5 py-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 rounded-lg text-xs font-bold transition-all cursor-pointer"
+                                title="رد دیدگاه"
+                              >
+                                رد
+                              </button>
+                            )}
+
+                            <button
+                              onClick={() => handleDeleteComment(cmt._id)}
+                              className="p-1.5 text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all cursor-pointer"
+                              title="حذف دیدگاه"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    {commentsList.length === 0 && (
+                      <tr>
+                        <td colSpan={8} className="text-center p-8 text-gray-500">
+                          هیچ دیدگاهی برای نمایش ثبت نشده است.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         )}
       </div>
+
+      {/* ======================= مودال مشاهده جزئیات درخواست بازی ======================= */}
+      {selectedRequestModal && (
+        <div className="fixed inset-0 bg-black/85 backdrop-blur-md z-[99999] flex items-center justify-center p-4">
+          <div className="bg-gray-950 border border-green-500/30 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-[0_0_50px_rgba(74,222,128,0.25)] flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-4 border-b border-gray-800">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-green-500/10 border border-green-500/30 flex items-center justify-center text-green-400">
+                  <Gamepad2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-black text-white">{selectedRequestModal.title}</h3>
+                  <span className="text-[11px] text-gray-400">
+                    پلتفرم: {selectedRequestModal.platform} • {selectedRequestModal.requestTypeLabel || selectedRequestModal.requestType}
+                  </span>
+                </div>
+              </div>
+              <button
+                onClick={() => setSelectedRequestModal(null)}
+                className="p-2 text-gray-400 hover:text-white bg-gray-900 rounded-xl cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* اطلاعات درخواست‌دهنده */}
+            <div className="grid grid-cols-2 gap-3 bg-gray-900/50 p-3.5 rounded-2xl border border-gray-800/80 text-xs">
+              <div>
+                <span className="text-gray-500 block mb-1">ارسال کننده:</span>
+                <span className="text-white font-bold">
+                  {selectedRequestModal.user?.name || selectedRequestModal.userName || 'کاربر مهمان'}
+                </span>
+              </div>
+              <div>
+                <span className="text-gray-500 block mb-1">ایمیل جهت اطلاع:</span>
+                <span className="text-gray-300 font-mono text-[11px]">
+                  {selectedRequestModal.email || 'ثبت نشده'}
+                </span>
+              </div>
+              <div>
+                <span className="text-gray-500 block mb-1">تعداد آرا:</span>
+                <span className="text-green-400 font-bold font-mono">
+                  👍 {selectedRequestModal.votes || 1} رای
+                </span>
+              </div>
+              <div>
+                <span className="text-gray-500 block mb-1">تاریخ ثبت:</span>
+                <span className="text-gray-300">
+                  {new Date(selectedRequestModal.createdAt).toLocaleDateString('fa-IR')}
+                </span>
+              </div>
+            </div>
+
+            {/* متن کامل توضیحات */}
+            <div>
+              <span className="text-xs text-gray-400 font-bold block mb-2">توضیحات و نکات کاربر:</span>
+              <div className="bg-gray-900/80 p-4 rounded-2xl border border-gray-800 text-gray-200 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap max-h-60 overflow-y-auto">
+                {selectedRequestModal.description || 'توضیحاتی برای این درخواست ثبت نشده است.'}
+              </div>
+            </div>
+
+            <div className="pt-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSelectedRequestModal(null)}
+                className="px-5 py-2.5 bg-green-500 text-black font-black rounded-xl text-xs hover:bg-green-400 transition-all cursor-pointer shadow-[0_0_20px_rgba(74,222,128,0.2)]"
+              >
+                بستن
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================= مودال جامع مشاهده دیدگاه کاربر ======================= */}
+      {selectedCommentModal && (
+        <div className="fixed inset-0 bg-black/85 backdrop-blur-md z-[99999] flex items-center justify-center p-4">
+          <div className="bg-gray-950 border border-green-500/30 rounded-3xl p-6 sm:p-8 max-w-xl w-full shadow-[0_0_50px_rgba(74,222,128,0.25)] flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-4 border-b border-gray-800">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-green-500/10 border border-green-500/30 flex items-center justify-center text-green-400">
+                  <MessageSquare className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-black text-white">
+                    بررسی دیدگاه: {selectedCommentModal.game?.title || 'بازی'}
+                  </h3>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    {!selectedCommentModal.isAnswer && (
+                      <span className="text-[11px] text-yellow-400 font-bold">
+                        امتیاز کاربر: ★ {selectedCommentModal.score || 9} از ۱۰
+                      </span>
+                    )}
+                    {selectedCommentModal.isSpoiler && (
+                      <span className="px-2 py-0.5 bg-red-500/20 text-red-400 border border-red-500/30 rounded-md text-[10px] font-bold flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3" />
+                        علامت‌گذاری شده به عنوان اسپویلر
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={() => setSelectedCommentModal(null)}
+                className="p-2 text-gray-400 hover:text-white bg-gray-900 rounded-xl cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* اطلاعات کاربر */}
+            <div className="grid grid-cols-2 gap-3 bg-gray-900/50 p-3.5 rounded-2xl border border-gray-800/80 text-xs">
+              <div>
+                <span className="text-gray-500 block mb-1">کاربر نویسنده:</span>
+                <span className="text-white font-bold">
+                  {selectedCommentModal.user?.name || selectedCommentModal.user?.username || 'کاربر'}
+                </span>
+              </div>
+              <div>
+                <span className="text-gray-500 block mb-1">ایمیل:</span>
+                <span className="text-gray-300 font-mono text-[11px]">
+                  {selectedCommentModal.user?.email || 'نامشخص'}
+                </span>
+              </div>
+              <div>
+                <span className="text-gray-500 block mb-1">تاریخ ارسال:</span>
+                <span className="text-gray-300">
+                  {new Date(selectedCommentModal.createdAt).toLocaleDateString('fa-IR')}
+                </span>
+              </div>
+              <div>
+                <span className="text-gray-500 block mb-1">وضعیت فعلی:</span>
+                <span className="text-green-400 font-bold">
+                  {selectedCommentModal.isAccepted === 1
+                    ? 'منتشر شده'
+                    : selectedCommentModal.isAccepted === -1
+                      ? 'رد شده'
+                      : 'در انتظار بررسی'}
+                </span>
+              </div>
+            </div>
+
+            {/* اگر این دیدگاه ریپلای به پیام دیگری است */}
+            {selectedCommentModal.isAnswer && (
+              <div className="bg-gray-900/80 p-4 rounded-2xl border border-green-500/30 space-y-2">
+                <div className="flex items-center gap-2 text-green-400 text-xs font-bold">
+                  <CornerDownLeft className="w-4 h-4" />
+                  <span>این پیام پاسخی است به دیدگاه زیر:</span>
+                </div>
+
+                {selectedCommentModal.mainComment ? (
+                  <div className="bg-black/50 p-3 rounded-xl border border-gray-800 space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between text-gray-400 text-[11px]">
+                      <span className="text-white font-bold">
+                        {selectedCommentModal.mainComment.user?.name || selectedCommentModal.mainComment.user?.username || 'کاربر گیم‌هاب'}
+                      </span>
+                      {selectedCommentModal.mainComment.createdAt && (
+                        <span>
+                          {new Date(selectedCommentModal.mainComment.createdAt).toLocaleDateString('fa-IR')}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-gray-300 text-xs leading-relaxed whitespace-pre-wrap">
+                      {selectedCommentModal.mainComment.body}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-gray-500 text-xs italic">
+                    دیدگاه اصلی اولیه ممکن است از سیستم حذف شده باشد.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* متن دیدگاه اصلی یا پاسخ */}
+            <div>
+              <span className="text-xs text-gray-400 font-bold block mb-2">
+                {selectedCommentModal.isAnswer ? 'متن پاسخ کاربر:' : 'متن دیدگاه کاربر:'}
+              </span>
+              <div className="bg-gray-900/80 p-4 rounded-2xl border border-gray-800 text-gray-200 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap max-h-60 overflow-y-auto">
+                {selectedCommentModal.body}
+              </div>
+            </div>
+
+            <div className="pt-2 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleUpdateCommentStatus(selectedCommentModal._id, 1);
+                    setSelectedCommentModal(null);
+                  }}
+                  className="px-4 py-2 bg-green-500 hover:bg-green-400 text-black font-black rounded-xl text-xs transition-all cursor-pointer"
+                >
+                  تایید و انتشار
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleUpdateCommentStatus(selectedCommentModal._id, -1);
+                    setSelectedCommentModal(null);
+                  }}
+                  className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/40 font-bold rounded-xl text-xs transition-all cursor-pointer"
+                >
+                  رد دیدگاه
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedCommentModal(null)}
+                className="px-4 py-2 bg-gray-900 text-gray-300 font-bold rounded-xl text-xs hover:bg-gray-800 transition-all cursor-pointer"
+              >
+                بستن
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ======================= مودال جامع و پیشرفته افزودن / ویرایش بازی ======================= */}
       {isGameModalOpen && (
@@ -1444,19 +1936,17 @@ export default function AdminPanel() {
                         key={genre}
                         type="button"
                         onClick={() => toggleGenre(genre)}
-                        className={`p-2.5 rounded-xl font-bold text-xs flex items-center justify-between transition-all cursor-pointer border ${
-                          isSelected
+                        className={`p-2.5 rounded-xl font-bold text-xs flex items-center justify-between transition-all cursor-pointer border ${isSelected
                             ? 'bg-green-500/20 text-green-400 border-green-500/60 shadow-[0_0_12px_rgba(74,222,128,0.15)]'
                             : 'bg-gray-950 text-gray-400 border-gray-800 hover:border-gray-700 hover:text-white'
-                        }`}
+                          }`}
                       >
                         <span className="truncate">{genre}</span>
                         <div
-                          className={`w-3.5 h-3.5 rounded flex items-center justify-center border shrink-0 mr-1.5 ${
-                            isSelected
+                          className={`w-3.5 h-3.5 rounded flex items-center justify-center border shrink-0 mr-1.5 ${isSelected
                               ? 'bg-green-500 border-green-400 text-black'
                               : 'border-gray-700 bg-gray-900'
-                          }`}
+                            }`}
                         >
                           {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                         </div>
@@ -1486,19 +1976,17 @@ export default function AdminPanel() {
                         key={plat}
                         type="button"
                         onClick={() => togglePlatform(plat)}
-                        className={`p-3 rounded-xl font-bold text-xs flex items-center justify-between transition-all cursor-pointer border ${
-                          isSelected
+                        className={`p-3 rounded-xl font-bold text-xs flex items-center justify-between transition-all cursor-pointer border ${isSelected
                             ? 'bg-green-500/20 text-green-400 border-green-500/60 shadow-[0_0_15px_rgba(74,222,128,0.2)]'
                             : 'bg-gray-950 text-gray-400 border-gray-800 hover:border-gray-700 hover:text-white'
-                        }`}
+                          }`}
                       >
                         <span>{plat}</span>
                         <div
-                          className={`w-4 h-4 rounded-md flex items-center justify-center border ${
-                            isSelected
+                          className={`w-4 h-4 rounded-md flex items-center justify-center border ${isSelected
                               ? 'bg-green-500 border-green-400 text-black'
                               : 'border-gray-700 bg-gray-900'
-                          }`}
+                            }`}
                         >
                           {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
                         </div>

@@ -56,11 +56,13 @@ exports.getOne = async (req, res) => {
     }
 
     const comments = await commentModel
-      .find({ game: game._id })
-      .populate("user", "name username")
+      .find({ game: game._id, isAccepted: 1 })
+      .populate("user", "name username avatar")
+      .sort({ createdAt: -1 })
       .lean();
 
     game.comments = comments || [];
+    game.commentCount = comments.length;
 
     return res.status(200).json(game);
   } catch (err) {

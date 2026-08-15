@@ -16,12 +16,12 @@ const schema = new mongoose.Schema(
       ref: "Game",
       required: true,
     },
-    // امتیاز کاربر به بازی
+    // امتیاز کاربر به بازی (از ۱۰)
     score: {
       type: Number,
       min: 1,
-      max: 5,
-      default: 5,
+      max: 10,
+      default: 9,
     },
     // آیا این کامنت یک پاسخ است یا کامنت اصلی؟
     isAnswer: {
@@ -38,6 +38,11 @@ const schema = new mongoose.Schema(
     isAccepted: {
       type: Number,
       default: 0, // 0=در انتظار، 1=تایید شده، -1=رد شده
+    },
+    // آیا حاوی اسپویل داستانی است؟
+    isSpoiler: {
+      type: Boolean,
+      default: false,
     },
   },
   {

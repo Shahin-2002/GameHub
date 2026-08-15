@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -30,6 +30,12 @@ import {
   Film,
   Play,
   Layers,
+  ShieldCheck,
+  Eye,
+  EyeOff,
+  CornerDownLeft,
+  AlertTriangle,
+  X,
 } from 'lucide-react';
 import { showSuccessAlert, showErrorAlert, showToast } from '@/utils/swal';
 import { useAuth } from '@/context/AuthContext';
@@ -67,6 +73,134 @@ const DEFAULT_FALLBACK_GAME = {
   },
 };
 
+// کامپوننت بازگشتی نمایش دیدگاه‌ها با قابلیت پاسخ در پاسخ نامحدود (Recursive Threaded Comments)
+function CommentItem({ comment, depth = 0, onReply, revealedSpoilers, toggleSpoilerReveal }) {
+  const authorName = comment.user?.name || comment.creator?.name || comment.user?.username || 'کاربر گیم‌هاب';
+  const avatar = comment.user?.avatar || (authorName ? authorName[0] : '🎮');
+  const isCommentSpoiler = Boolean(comment.isSpoiler);
+  const isRevealed = Boolean(revealedSpoilers[comment._id]);
+  const hasReplies = Array.isArray(comment.replies) && comment.replies.length > 0;
+
+  // حاشیه و تو رفتگی بر اساس عمق پاسخ (حداکثر تورفتگی برای حفظ رسپانسیو در موبایل)
+  const isNested = depth > 0;
+
+  return (
+    <div
+      className={`space-y-3 transition-all ${
+        isNested
+          ? 'mr-2 sm:mr-6 mt-3.5 pr-3 sm:pr-4 border-r-2 border-r-green-500/30'
+          : 'bg-gray-900/30 border border-gray-800/80 rounded-2xl p-4 sm:p-6'
+      }`}
+    >
+      <div className={isNested ? 'bg-gray-950/70 border border-gray-800/80 rounded-2xl p-3.5 sm:p-4.5 space-y-3' : 'space-y-3'}>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div
+              className={`rounded-xl flex items-center justify-center font-bold shrink-0 ${
+                isNested
+                  ? 'w-8 h-8 bg-gray-900 border border-gray-800 text-xs'
+                  : 'w-10 h-10 bg-green-500/10 border border-green-500/30 text-green-400 text-base'
+              }`}
+            >
+              {avatar}
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-white text-xs sm:text-sm block">
+                  {authorName}
+                </span>
+                {isCommentSpoiler && (
+                  <span className="px-2 py-0.5 bg-red-500/15 text-red-400 border border-red-500/30 rounded-md text-[10px] font-bold flex items-center gap-1">
+                    <AlertTriangle className="w-3 h-3" />
+                    حاوی اسپویل
+                  </span>
+                )}
+                {isNested && (
+                  <span className="text-[10px] text-green-400/80 font-mono hidden sm:inline-block">
+                    [پاسخ]
+                  </span>
+                )}
+              </div>
+              <span className="text-[11px] text-gray-500">
+                {comment.createdAt ? new Date(comment.createdAt).toLocaleDateString('fa-IR') : 'به‌تازگی'}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {!comment.isAnswer && comment.score && (
+              <div className="px-2.5 py-1 bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 rounded-lg text-xs font-black font-mono">
+                ★ {comment.score} / ۱۰
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => onReply(comment)}
+              className="px-2.5 py-1 bg-gray-900 hover:bg-green-500/20 text-gray-400 hover:text-green-400 border border-gray-800 hover:border-green-500/40 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
+              title="پاسخ دادن به این دیدگاه"
+            >
+              <CornerDownLeft className="w-3.5 h-3.5" />
+              <span className="hidden xs:inline">پاسخ</span>
+            </button>
+          </div>
+        </div>
+
+        {/* محتوای نظر با قابلیت اسپویل */}
+        {isCommentSpoiler && !isRevealed ? (
+          <div className="p-3.5 sm:p-4 bg-red-500/5 border border-red-500/20 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-red-400 text-xs">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>این دیدگاه حاوی اطلاعات حساس و اسپویل داستان بازی است!</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => toggleSpoilerReveal(comment._id)}
+              className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>نمایش متن اسپویل</span>
+            </button>
+          </div>
+        ) : (
+          <div className="relative">
+            <p className="text-gray-300 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">
+              {comment.body || comment.text}
+            </p>
+            {isCommentSpoiler && isRevealed && (
+              <div className="mt-2 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => toggleSpoilerReveal(comment._id)}
+                  className="text-[11px] text-gray-500 hover:text-red-400 flex items-center gap-1 cursor-pointer"
+                >
+                  <EyeOff className="w-3 h-3" />
+                  <span>مخفی کردن اسپویل</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* نمایش پاسخ‌های تو در تو به‌صورت بازگشتی (Recursive) */}
+      {hasReplies && (
+        <div className="space-y-3 pt-1">
+          {comment.replies.map((reply, rIdx) => (
+            <CommentItem
+              key={reply._id || rIdx}
+              comment={reply}
+              depth={depth + 1}
+              onReply={onReply}
+              revealedSpoilers={revealedSpoilers}
+              toggleSpoilerReveal={toggleSpoilerReveal}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function GameDetailPage() {
   const params = useParams();
   const gameId = params?.id;
@@ -81,13 +215,30 @@ export default function GameDetailPage() {
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  // فرم ثبت نظر
+  // فرم ثبت نظر و پاسخ
   const [newComment, setNewComment] = useState('');
   const [userRating, setUserRating] = useState(9);
   const [hoverRating, setHoverRating] = useState(0);
+  const [isSpoiler, setIsSpoiler] = useState(false);
+  const [replyToComment, setReplyToComment] = useState(null); // { id, userName, text }
+  const [revealedSpoilers, setRevealedSpoilers] = useState({}); // { [commentId]: true }
   const [reviewsList, setReviewsList] = useState([]);
 
   const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/v1';
+
+  // دریافت نظرات تایید شده بازی از اندپوینت نظرات
+  const fetchGameComments = useCallback(async (targetGameId) => {
+    if (!targetGameId) return;
+    try {
+      const res = await fetch(`${API_URL}/comments/game/${targetGameId}`);
+      if (res.ok) {
+        const data = await res.json();
+        setReviewsList(Array.isArray(data) ? data : []);
+      }
+    } catch {
+      // ادامه
+    }
+  }, [API_URL]);
 
   // دریافت بازی از بک‌اند
   useEffect(() => {
@@ -100,8 +251,8 @@ export default function GameDetailPage() {
         if (res.ok) {
           const data = await res.json();
           setGame(data);
-          if (Array.isArray(data.comments)) {
-            setReviewsList(data.comments);
+          if (data._id) {
+            fetchGameComments(data._id);
           }
         } else {
           setGame(DEFAULT_FALLBACK_GAME);
@@ -115,7 +266,87 @@ export default function GameDetailPage() {
     }
 
     fetchGameDetail();
-  }, [gameId, API_URL]);
+  }, [gameId, API_URL, fetchGameComments]);
+
+  const toggleSpoilerReveal = (commentId) => {
+    setRevealedSpoilers((prev) => ({
+      ...prev,
+      [commentId]: !prev[commentId],
+    }));
+  };
+
+  const handleStartReply = (comment) => {
+    const authorName = comment.user?.name || comment.creator?.name || comment.user?.username || 'کاربر';
+    setReplyToComment({
+      id: comment._id,
+      userName: authorName,
+      text: comment.body?.slice(0, 70),
+    });
+    // اسکرول به فرم کامنت
+    const formElement = document.getElementById('comment-form-section');
+    if (formElement) {
+      formElement.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleCancelReply = () => {
+    setReplyToComment(null);
+  };
+
+  const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+
+  const handleAddReview = async (e) => {
+    e.preventDefault();
+    if (!newComment.trim()) {
+      showErrorAlert('خطای ورودی', 'لطفاً متن نظر خود را وارد کنید.');
+      return;
+    }
+
+    if (!isLoggedIn) {
+      showErrorAlert(
+        'ورود به حساب کاربری',
+        'برای ثبت نظر و امتیاز به بازی‌ها، ابتدا باید وارد حساب کاربری خود شوید.'
+      );
+      return;
+    }
+
+    if (!game?._id) return;
+
+    setIsSubmittingComment(true);
+
+    try {
+      const res = await fetch(`${API_URL}/comments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          body: newComment.trim(),
+          gameId: game._id,
+          score: userRating,
+          isSpoiler: isSpoiler,
+          mainCommentId: replyToComment?.id || null,
+        }),
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        showSuccessAlert(
+          replyToComment ? 'پاسخ شما ثبت شد' : 'دیدگاه شما ثبت گردید',
+          data.message || 'دیدگاه شما با موفقیت ثبت شد و پس از بررسی و تایید تیم مدیریت در سایت منتشر خواهد شد.',
+          'بسیار عالی'
+        );
+        setNewComment('');
+        setIsSpoiler(false);
+        setReplyToComment(null);
+      } else {
+        showErrorAlert('خطا در ثبت دیدگاه', data.message || 'خطایی رخ داد.');
+      }
+    } catch {
+      showErrorAlert('خطا', 'خطای شبکه در ارسال دیدگاه.');
+    } finally {
+      setIsSubmittingComment(false);
+    }
+  };
 
   // پردازش کاور و تصاویر
   const coverUrl = useMemo(() => {
@@ -144,10 +375,42 @@ export default function GameDetailPage() {
     return 'text-orange-400';
   };
 
-  const getScoreBadgeBg = (score) => {
-    if (score >= 9) return 'bg-green-500/10 border-green-500/30 text-green-400';
-    if (score >= 7.5) return 'bg-yellow-500/10 border-yellow-500/30 text-yellow-400';
-    return 'bg-orange-500/10 border-orange-500/30 text-orange-400';
+  // بررسی وضعیت بوکمارک بودن بازی برای کاربر
+  useEffect(() => {
+    if (user && Array.isArray(user.bookmarks) && game?._id) {
+      const bookmarked = user.bookmarks.some(
+        (b) => (b._id || b).toString() === game._id.toString()
+      );
+      setIsBookmarked(bookmarked);
+    }
+  }, [user, game]);
+
+  const handleToggleBookmark = async () => {
+    if (!isLoggedIn) {
+      showErrorAlert(
+        'ورود به حساب کاربری',
+        'برای نشان‌کردن بازی‌ها و ذخیره در پنل کاربری، ابتدا وارد حساب خود شوید.'
+      );
+      return;
+    }
+
+    if (!game?._id) return;
+
+    try {
+      const res = await fetch(`${API_URL}/users/bookmarks/${game._id}`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setIsBookmarked(data.bookmarked);
+        showToast('success', data.message || 'وضعیت نشان ذخیره شد');
+      } else {
+        showErrorAlert('خطا', data.message || 'خطا در نشان‌کردن بازی');
+      }
+    } catch {
+      showErrorAlert('خطا', 'خطای شبکه در ذخیره نشان');
+    }
   };
 
   const handleShare = () => {
@@ -157,26 +420,6 @@ export default function GameDetailPage() {
       showToast('success', 'لینک صفحه کپی شد.');
       setTimeout(() => setCopiedLink(false), 2500);
     }
-  };
-
-  const handleAddReview = (e) => {
-    e.preventDefault();
-    if (!newComment.trim()) return;
-
-    const newReviewObj = {
-      _id: Date.now().toString(),
-      creator: {
-        name: user?.name || user?.username || 'کاربر گیم‌هاب',
-      },
-      score: userRating,
-      createdAt: new Date().toISOString(),
-      body: newComment,
-      likes: 0,
-    };
-
-    setReviewsList([newReviewObj, ...reviewsList]);
-    setNewComment('');
-    showSuccessAlert('نظر شما ثبت شد', 'دیدگاه و امتیاز شما با موفقیت برای این بازی ثبت گردید.');
   };
 
   if (isLoading) {
@@ -256,13 +499,13 @@ export default function GameDetailPage() {
           {/* دکمه‌های اشتراک‌گذاری و بوکمارک */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
-              onClick={() => setIsBookmarked(!isBookmarked)}
+              onClick={handleToggleBookmark}
               className={`p-3 rounded-2xl border transition-all cursor-pointer ${
                 isBookmarked
                   ? 'bg-green-500/20 border-green-500/40 text-green-400 shadow-[0_0_15px_rgba(74,222,128,0.3)]'
                   : 'bg-gray-900/60 border-gray-800 text-gray-400 hover:text-white hover:border-gray-700'
               }`}
-              title="نشان کردن بازی"
+              title={isBookmarked ? 'حذف از نشان‌شده‌ها' : 'نشان کردن و افزودن به پنل کاربری'}
             >
               {isBookmarked ? <BookmarkCheck className="w-5 h-5" /> : <Bookmark className="w-5 h-5" />}
             </button>
@@ -745,39 +988,91 @@ export default function GameDetailPage() {
         {/* محتوای تب ۴: نظرات کاربران */}
         {activeTab === 'comments' && (
           <div className="space-y-8 animate-fade-in">
-            {/* فرم ثبت نظر */}
-            <div className="bg-gray-900/40 border border-gray-800 rounded-3xl p-6 sm:p-8">
-              <h3 className="text-base sm:text-lg font-black text-white mb-2 flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-green-400" />
-                ثبت نظر و امتیاز شما به این بازی
-              </h3>
+            {/* باکس قوانین ثبت دیدگاه و تایید ادمین */}
+            <div className="bg-gradient-to-r from-green-500/10 via-gray-900/40 to-emerald-500/10 backdrop-blur-xl border border-green-500/20 rounded-3xl p-6 sm:p-7 shadow-[0_0_40px_rgba(74,222,128,0.06)]">
+              <div className="flex items-center gap-2.5 text-green-400 font-black text-sm sm:text-base mb-3">
+                <ShieldCheck className="w-5 h-5" />
+                <span>قوانین و ضوابط ثبت دیدگاه در گیم‌هاب</span>
+              </div>
+              <ul className="space-y-2 text-xs sm:text-sm text-gray-300 leading-relaxed list-disc list-inside">
+                <li>
+                  <strong className="text-white">بررسی توسط ادمین:</strong> تمام دیدگاه‌ها پیش از انتشار توسط تیم مدیریت بررسی و تایید می‌شوند.
+                </li>
+                <li>
+                  <strong className="text-white">اسپویل داستانی:</strong> لطفاً از لو دادن بخش‌های حساس و پایان داستان بازی بدون هشدار خودداری کنید.
+                </li>
+                <li>
+                  <strong className="text-white">احترام و ادب:</strong> هرگونه توهین، بحث‌های نامرتبط یا تبلیغات تایید نخواهند شد.
+                </li>
+                <li>
+                  <strong className="text-white">تجربه شخصی:</strong> امتیاز و نقد خود را بر اساس تجربه واقعی از اجرای بازی و گرافیک آن ثبت نمایید.
+                </li>
+              </ul>
+            </div>
+
+            {/* فرم ثبت نظر / پاسخ */}
+            <div id="comment-form-section" className="bg-gray-900/40 border border-gray-800 rounded-3xl p-6 sm:p-8">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5 text-green-400" />
+                  {replyToComment ? (
+                    <span>ارسال پاسخ به دیدگاه <strong className="text-green-400">{replyToComment.userName}</strong></span>
+                  ) : (
+                    <span>ثبت نظر و امتیاز شما به این بازی</span>
+                  )}
+                </h3>
+                <span className="text-[11px] px-2.5 py-0.5 bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 rounded-lg font-bold">
+                  نیازمند تایید مدیر
+                </span>
+              </div>
+
+              {/* باکس وضعیت پاسخ دادن */}
+              {replyToComment && (
+                <div className="flex items-center justify-between p-3 bg-green-500/10 border border-green-500/30 rounded-2xl mb-4 text-xs">
+                  <div className="flex items-center gap-2 text-gray-300">
+                    <CornerDownLeft className="w-4 h-4 text-green-400 shrink-0" />
+                    <span>در حال پاسخ به: <strong>{replyToComment.userName}</strong> «{replyToComment.text}...»</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCancelReply}
+                    className="text-red-400 hover:text-red-300 font-bold flex items-center gap-1 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>لغو پاسخ</span>
+                  </button>
+                </div>
+              )}
+
               <p className="text-gray-400 text-xs mb-6">
-                تجربه شخصی خود را با سایر بازیکنان به اشتراک بگذارید.
+                تجربه شخصی خود را با سایر بازیکنان به اشتراک بگذارید. نظر شما پس از تایید ادمین نمایش داده می‌شود.
               </p>
 
               <form onSubmit={handleAddReview} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-300 mb-2">امتیاز شما به بازی (از ۱۰):</label>
-                  <div className="flex items-center gap-1 sm:gap-2">
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((star) => (
-                      <button
-                        key={star}
-                        type="button"
-                        onClick={() => setUserRating(star)}
-                        onMouseEnter={() => setHoverRating(star)}
-                        onMouseLeave={() => setHoverRating(0)}
-                        className={`p-1 transition-all cursor-pointer ${
-                          star <= (hoverRating || userRating) ? 'text-yellow-400 scale-110' : 'text-gray-700'
-                        }`}
-                      >
-                        <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
-                      </button>
-                    ))}
-                    <span className="text-xs font-bold text-yellow-400 font-mono mr-2">
-                      {hoverRating || userRating} / ۱۰
-                    </span>
+                {!replyToComment && (
+                  <div>
+                    <label className="block text-xs font-bold text-gray-300 mb-2">امتیاز شما به بازی (از ۱۰):</label>
+                    <div className="flex items-center gap-1 sm:gap-2">
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setUserRating(star)}
+                          onMouseEnter={() => setHoverRating(star)}
+                          onMouseLeave={() => setHoverRating(0)}
+                          className={`p-1 transition-all cursor-pointer ${
+                            star <= (hoverRating || userRating) ? 'text-yellow-400 scale-110' : 'text-gray-700'
+                          }`}
+                        >
+                          <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+                        </button>
+                      ))}
+                      <span className="text-xs font-bold text-yellow-400 font-mono mr-2">
+                        {hoverRating || userRating} / ۱۰
+                      </span>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <div>
                   <textarea
@@ -785,59 +1080,95 @@ export default function GameDetailPage() {
                     required
                     value={newComment}
                     onChange={(e) => setNewComment(e.target.value)}
-                    placeholder="نظرتان درباره داستان، گیم‌پلی، گرافیک و نقاط مثبت/منفی بازی بنویسید..."
+                    placeholder={
+                      replyToComment
+                        ? `پاسخ خود به ${replyToComment.userName} را بنویسید...`
+                        : 'نظرتان درباره داستان، گیم‌پلی، گرافیک و نقاط مثبت/منفی بازی بنویسید...'
+                    }
                     className="w-full bg-gray-950 text-white p-4 rounded-2xl border border-gray-800 text-xs sm:text-sm focus:border-green-500 focus:outline-none resize-none"
                   ></textarea>
                 </div>
 
-                <div className="flex justify-end">
-                  <button
-                    type="submit"
-                    className="flex items-center gap-2 px-6 py-3 bg-green-500 hover:bg-green-400 text-black font-bold rounded-xl text-xs sm:text-sm transition-all cursor-pointer shadow-[0_0_20px_rgba(74,222,128,0.2)]"
-                  >
-                    <Send className="w-4 h-4" />
-                    <span>ثبت دیدگاه</span>
-                  </button>
+                {/* دکمه / تاگل حاوی اسپویل */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+                  <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={isSpoiler}
+                      onChange={(e) => setIsSpoiler(e.target.checked)}
+                      className="hidden"
+                    />
+                    <div
+                      className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-all ${
+                        isSpoiler
+                          ? 'bg-red-500 border-red-400 text-white shadow-[0_0_10px_rgba(239,68,68,0.4)]'
+                          : 'border-gray-700 bg-gray-950'
+                      }`}
+                    >
+                      {isSpoiler && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs font-bold">
+                      <AlertTriangle className={`w-4 h-4 ${isSpoiler ? 'text-red-400' : 'text-gray-500'}`} />
+                      <span className={isSpoiler ? 'text-red-400' : 'text-gray-400'}>
+                        این دیدگاه حاوی اسپویل داستانی است (پنهان‌سازی متن برای دیگران)
+                      </span>
+                    </div>
+                  </label>
+
+                  <div className="flex items-center gap-2 justify-end">
+                    {replyToComment && (
+                      <button
+                        type="button"
+                        onClick={handleCancelReply}
+                        className="px-4 py-3 bg-gray-900 hover:bg-gray-800 text-gray-400 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                      >
+                        لغو
+                      </button>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={isSubmittingComment}
+                      className="flex items-center gap-2 px-6 py-3 bg-green-500 hover:bg-green-400 text-black font-black rounded-xl text-xs sm:text-sm transition-all cursor-pointer shadow-[0_0_20px_rgba(74,222,128,0.2)] disabled:opacity-60"
+                    >
+                      {isSubmittingComment ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>در حال ارسال...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4" />
+                          <span>{replyToComment ? 'ارسال پاسخ' : 'ارسال جهت بررسی و انتشار'}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </form>
             </div>
 
-            {/* لیست نظرات ثبت شده */}
+            {/* لیست نظرات ثبت شده با قابلیت پاسخ‌های تو در تو نامحدود */}
             <div className="space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-gray-800">
+                <span className="text-sm font-bold text-white">نظرات و گفتگوهای کاربران</span>
+                <span className="text-xs text-gray-500 font-mono font-bold">{reviewsList.length} دیدگاه اصلی</span>
+              </div>
+
               {reviewsList.map((review, idx) => (
-                <div
+                <CommentItem
                   key={review._id || idx}
-                  className="bg-gray-900/30 border border-gray-800/80 rounded-2xl p-5 sm:p-6 space-y-3"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-green-500/10 border border-green-500/30 flex items-center justify-center text-green-400 font-bold text-sm">
-                        {review.creator?.name ? review.creator.name[0] : 'U'}
-                      </div>
-                      <div>
-                        <span className="font-bold text-white text-xs sm:text-sm block">
-                          {review.creator?.name || 'کاربر گیم‌هاب'}
-                        </span>
-                        <span className="text-[11px] text-gray-500">
-                          {review.createdAt ? new Date(review.createdAt).toLocaleDateString('fa-IR') : 'به‌تازگی'}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="px-2.5 py-1 bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 rounded-lg text-xs font-black font-mono">
-                      ★ {review.score || 9} / ۱۰
-                    </div>
-                  </div>
-
-                  <p className="text-gray-300 text-xs sm:text-sm leading-relaxed">
-                    {review.body || review.text}
-                  </p>
-                </div>
+                  comment={review}
+                  depth={0}
+                  onReply={handleStartReply}
+                  revealedSpoilers={revealedSpoilers}
+                  toggleSpoilerReveal={toggleSpoilerReveal}
+                />
               ))}
 
               {reviewsList.length === 0 && (
                 <div className="bg-gray-900/20 border border-gray-800 rounded-2xl p-8 text-center text-gray-500 text-xs">
-                  هنوز نظری برای این بازی ثبت نشده است. شما اولین نفری باشید که نظر خود را به اشتراک می‌گذارید!
+                  هنوز نظری برای این بازی تایید و منتشر نشده است. شما اولین نفری باشید که نظر خود را ثبت می‌کنید!
                 </div>
               )}
             </div>

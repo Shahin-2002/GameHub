@@ -5,7 +5,7 @@ import './globals.css';
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fa" dir="rtl">
+    <html lang="fa" dir="rtl" data-scroll-behavior="smooth">
       <body className="bg-gray-900 text-white">
         <AuthProvider>
           <Navbar />

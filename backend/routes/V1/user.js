@@ -88,5 +88,8 @@ router.route('/:id').delete(authMiddleware, isAdminMiddleware, userController.re
 
 
 
+router.route('/dashboard').get(authMiddleware, userController.getUserDashboard);
+router.route('/bookmarks/:gameId').post(authMiddleware, userController.toggleBookmark);
+
 router.route('/role/:id').put(authMiddleware, isAdminMiddleware, userController.changeRole);
 module.exports = router;
