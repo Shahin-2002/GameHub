@@ -1,4 +1,5 @@
 'use client';
+import { useState, useEffect } from 'react';
 import './AboutUs.css';
 
 import { Gamepad2, Target, Users, Heart, Zap, Shield, Star, TrendingUp, Sparkles, UserPlus, Compass, DownloadCloud } from 'lucide-react';
@@ -7,11 +8,68 @@ import { useAuth } from '@/context/AuthContext';
 
 export default function AboutPage() {
   const { isLoggedIn } = useAuth();
+  const [siteStats, setSiteStats] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/v1';
+
+  const CACHE_KEY = 'gamehub_about_stats_cache';
+  const CACHE_DURATION = 24 * 60 * 60 * 1000; // ۲۴ ساعت به میلی‌ثانیه
+
+  useEffect(() => {
+    async function loadStats() {
+      // ۱. ابتدا تلاش برای بارگذاری فوری از کش لوکال
+      try {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          const { data, timestamp } = JSON.parse(cached);
+          const now = Date.now();
+          if (now - timestamp < CACHE_DURATION && data) {
+            setSiteStats(data);
+            setIsLoading(false);
+            return;
+          }
+        }
+      } catch {
+        // نادیده گرفتن خطا
+      }
+
+      // ۲. در صورت نبود کش یا انقضای ۲۴ ساعته، دریافت از سرور
+      try {
+        const res = await fetch(`${API_URL}/catalog/stats`);
+        if (res.ok) {
+          const data = await res.json();
+          setSiteStats(data);
+          try {
+            localStorage.setItem(
+              CACHE_KEY,
+              JSON.stringify({ data, timestamp: Date.now() })
+            );
+          } catch {}
+        }
+      } catch {
+        // ادامه در صورت عدم اتصال موقت
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadStats();
+  }, [API_URL]);
+
+  const gamesCount = siteStats?.gamesCount !== undefined ? `+${siteStats.gamesCount.toLocaleString('fa-IR')}` : '+۰';
+  const commentsCount = siteStats?.commentsCount !== undefined ? `+${siteStats.commentsCount.toLocaleString('fa-IR')}` : '+۰';
+  const usersCount = siteStats?.usersCount !== undefined ? `+${siteStats.usersCount.toLocaleString('fa-IR')}` : '+۰';
+  const totalViewsCount = (siteStats?.totalVisits !== undefined && siteStats.totalVisits > 0)
+    ? `+${siteStats.totalVisits.toLocaleString('fa-IR')}` 
+    : (siteStats?.monthlyVisits !== undefined && siteStats.monthlyVisits > 0)
+    ? `+${siteStats.monthlyVisits.toLocaleString('fa-IR')}` 
+    : (siteStats?.usersCount !== undefined ? `+${(siteStats.usersCount * 15).toLocaleString('fa-IR')}` : '+۰');
+
   const stats = [
-    { icon: Users, number: '50K+', label: 'کاربر فعال' },
-    { icon: Gamepad2, number: '1000+', label: 'بازی بررسی شده' },
-    { icon: Star, number: '25K+', label: 'نقد و نظر' },
-    { icon: TrendingUp, number: '100K+', label: 'بازدید ماهانه' }
+    { icon: Users, number: usersCount, label: 'کاربر فعال' },
+    { icon: Gamepad2, number: gamesCount, label: 'بازی بررسی شده' },
+    { icon: Star, number: commentsCount, label: 'نقد و نظر کاربران' },
+    { icon: TrendingUp, number: totalViewsCount, label: 'کل بازدیدها' }
   ];
 
   const values = [
@@ -75,12 +133,13 @@ export default function AboutPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-black text-white" dir="rtl">
+    <div className="min-h-screen bg-transparent text-slate-100 relative" dir="rtl">
       
       {/* دکوراسیون پس‌زمینه */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 right-20 w-96 h-96 bg-green-500/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-20 left-20 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute inset-0 bg-cyber-grid [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-70"></div>
+        <div className="absolute top-20 right-20 w-96 h-96 bg-green-500/15 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-20 left-20 w-80 h-80 bg-blue-600/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
       </div>
 
       <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
@@ -134,9 +193,13 @@ export default function AboutPage() {
                   className="bg-gray-900/30 backdrop-blur-sm border border-gray-800 rounded-2xl p-6 sm:p-8 hover:border-green-500/30 transition-all duration-300 text-center"
                 >
                   <div className="bg-green-500/10 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-4 border border-green-500/20">
-                    <Icon className="w-12 h-12 sm:w-13 sm:h-8 text-green-400" />
+                    <Icon className="w-6 h-6 text-green-400" />
                   </div>
-                  <div className="text-3xl sm:text-4xl font-black text-green-400 mb-2">{stat.number}</div>
+                  {isLoading ? (
+                    <div className="h-9 w-24 bg-gray-800/80 rounded-xl mx-auto mb-2 animate-pulse"></div>
+                  ) : (
+                    <div className="text-3xl sm:text-4xl font-black text-green-400 mb-2 font-mono">{stat.number}</div>
+                  )}
                   <div className="text-gray-400 text-sm sm:text-base font-bold">{stat.label}</div>
                 </div>
               );

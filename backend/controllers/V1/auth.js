@@ -35,11 +35,16 @@ exports.sendOtp = async (req, res) => {
     }
   }
 
-  // بررسی مسدود نبودن شماره
-  if (phone) {
-    const isUserBanned = await BanUser.findOne({ phone });
+  // بررسی مسدود نبودن ایمیل و شماره
+  if (email || phone) {
+    const isUserBanned = await BanUser.findOne({
+      $or: [
+        ...(email ? [{ email: email.trim().toLowerCase() }] : []),
+        ...(phone ? [{ phone: phone.trim() }] : [])
+      ]
+    });
     if (isUserBanned) {
-      return res.status(409).json({ message: "این شماره تماس مسدود شده است" });
+      return res.status(403).json({ message: "این ایمیل یا شماره تماس مسدود شده است" });
     }
   }
 
@@ -258,6 +263,21 @@ exports.login = async (req, res) => {
 
   if (!user) {
     return res.status(404).json({ message: "کاربری با این ایمیل یا نام کاربری یافت نشد" });
+  }
+
+  if (user.isBanned) {
+    return res.status(403).json({ message: "حساب کاربری شما توسط مدیر سایت مسدود شده است" });
+  }
+
+  const isUserBanned = await BanUser.findOne({
+    $or: [
+      { email: user.email.toLowerCase() },
+      ...(user.phone ? [{ phone: user.phone }] : [])
+    ]
+  });
+
+  if (isUserBanned) {
+    return res.status(403).json({ message: "حساب کاربری شما توسط مدیر سایت مسدود شده است" });
   }
 
   const isPasswordValid = await bcrypt.compare(password, user.password);

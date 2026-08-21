@@ -24,6 +24,22 @@ module.exports = async (req, res, next) => {
       return res.status(401).json({ message: "کاربری با این مشخصات یافت نشد" });
     }
 
+    if (user.isBanned) {
+      return res.status(403).json({ message: "حساب کاربری شما مسدود شده است" });
+    }
+
+    const BanUser = require("../models/ban-phone");
+    const isBannedRecord = await BanUser.findOne({
+      $or: [
+        { email: (user.email || '').toLowerCase() },
+        ...(user.phone ? [{ phone: user.phone }] : [])
+      ]
+    });
+
+    if (isBannedRecord) {
+      return res.status(403).json({ message: "حساب کاربری شما مسدود شده است" });
+    }
+
     Reflect.deleteProperty(user, "password");
 
     req.user = user;

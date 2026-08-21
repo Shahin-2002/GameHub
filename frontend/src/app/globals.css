@@ -1,32 +1,491 @@
 @import "tailwindcss";
 
-:root {
-  --background: #000000;
-  --foreground: #ffffff;
+/* ---------------------------------------------------- */
+/* تعاریف فونت‌های بومی (Persian & English Gaming Fonts) */
+/* ---------------------------------------------------- */
+
+/* فونت ایران‌یکان برای متون فارسی */
+@font-face {
+  font-family: 'IranYekan';
+  src: url('/fonts/iranyekan/fonnts.com-Qs_Iranyekan-light.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@font-face {
+  font-family: 'IranYekan';
+  src: url('/fonts/iranyekan/fonnts.com-Qs_Iranyekan.ttf') format('truetype'),
+       url('/fonts/iranyekan/fonnts.com-Qs_Iranyekan-medium.ttf') format('truetype');
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IranYekan';
+  src: url('/fonts/iranyekan/fonnts.com-Qs_Iranyekan-bold.ttf') format('truetype');
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IranYekan';
+  src: url('/fonts/iranyekan/fonnts.com-Qs_Iranyekan-black.ttf') format('truetype'),
+       url('/fonts/iranyekan/fonnts.com-Qs_Iranyekan-extrabold.ttf') format('truetype'),
+       url('/fonts/iranyekan/fonnts.com-Qs_Iranyekan-extrablack.ttf') format('truetype');
+  font-weight: 800 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* فونت وزیرمتن برای متون فارسی جایگزین/خوانایی */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/Vazirmatn/Vazirmatn-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* فونت‌های انگلیسی گیمینگ (Rajdhani & Space Grotesk) */
+@font-face {
+  font-family: 'Rajdhani';
+  src: url('/fonts/Rajdhani/Rajdhani-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rajdhani';
+  src: url('/fonts/Rajdhani/Rajdhani-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rajdhani';
+  src: url('/fonts/Rajdhani/Rajdhani-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rajdhani';
+  src: url('/fonts/Rajdhani/Rajdhani-Bold.ttf') format('truetype');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SpaceGrotesk';
+  src: url('/fonts/Space_Grotesk/SpaceGrotesk-VariableFont_wght.ttf') format('truetype');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-persian: 'IranYekan', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-gaming-en: 'Rajdhani', 'SpaceGrotesk', system-ui, sans-serif;
+  --font-tech-en: 'SpaceGrotesk', 'Rajdhani', sans-serif;
+
+  --bg-primary: #080c14;
+  --bg-gradient: radial-gradient(circle at 50% 0%, #0f172a 0%, #080c14 50%, #05080f 100%);
+  --card-bg: rgba(15, 23, 42, 0.65);
+  --card-hover: rgba(30, 41, 59, 0.8);
+  --card-border: rgba(51, 65, 85, 0.6);
+  --card-border-hover: rgba(74, 222, 128, 0.5);
+  --nav-bg: rgba(8, 12, 20, 0.85);
+  --nav-border: rgba(51, 65, 85, 0.7);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --grid-line: rgba(255, 255, 255, 0.03);
+  --hero-title: linear-gradient(135deg, #ffffff 0%, #f1f5f9 50%, #cbd5e1 100%);
+}
+
+html.light {
+  --bg-primary: #ebeff5;
+  --bg-gradient: radial-gradient(circle at 50% 0%, #dde4ed 0%, #ebeff5 55%, #e2e8f0 100%);
+  --card-bg: rgba(248, 250, 252, 0.92);
+  --card-hover: #ffffff;
+  --card-border: rgba(203, 213, 225, 0.9);
+  --card-border-hover: rgba(22, 163, 74, 0.6);
+  --nav-bg: rgba(241, 245, 249, 0.9);
+  --nav-border: rgba(203, 213, 225, 0.9);
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #94a3b8;
+  --grid-line: rgba(15, 23, 42, 0.04);
+  --hero-title: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+  
+  scrollbar-color: #94a3b8 #e2e8f0;
 }
 
 html {
   scroll-behavior: smooth;
   scrollbar-width: thin;
-  scrollbar-color: #374151 #0a0a0a;
-  background-color: #000000;
+  scrollbar-color: #334155 #0b0f19;
+  background-color: var(--bg-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 body {
-  background: #000000;
-  color: #ffffff;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: var(--bg-gradient);
+  color: var(--text-main);
+  font-family: 'Rajdhani', 'SpaceGrotesk', 'IranYekan', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   overflow-x: hidden;
+  min-height: 100vh;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
-/* اسکرول‌بار مرورگر اصلی با تم دارک و هاور سبز نئونی */
+/* کلاس‌های کمکی فونت‌های اختصاصی */
+.font-persian {
+  font-family: 'IranYekan', 'Vazirmatn', sans-serif !important;
+}
+
+.font-vazir {
+  font-family: 'Vazirmatn', 'IranYekan', sans-serif !important;
+}
+
+.font-gaming,
+.font-rajdhani {
+  font-family: 'Rajdhani', 'IranYekan', sans-serif !important;
+  letter-spacing: 0.03em;
+}
+
+.font-tech,
+.font-space {
+  font-family: 'SpaceGrotesk', 'IranYekan', sans-serif !important;
+}
+
+.font-mono,
+.font-num {
+  font-family: 'Rajdhani', 'SpaceGrotesk', monospace !important;
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+/* پترن گرید مشبک مدرن گیمینگ */
+.bg-cyber-grid {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+}
+
+/* هدر، نوار ناوبری و باکس اکانت کاربر در تم لایت */
+html.light nav {
+  background-color: rgba(241, 245, 249, 0.94) !important;
+  border-color: rgba(203, 213, 225, 0.85) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light nav button,
+html.light nav a.text-slate-300,
+html.light nav .text-slate-200,
+html.light nav .text-slate-100 {
+  color: #0f172a !important;
+}
+
+/* اصلاح هاور لینک‌های منوی دسکتاپ در تم لایت */
+html.light nav div.hidden.md\:flex > a:hover,
+html.light nav a.text-slate-300:hover {
+  background-color: rgba(226, 232, 240, 0.9) !important;
+  color: #15803d !important;
+}
+
+html.light nav div.hidden.md\:flex > a:hover svg,
+html.light nav a.text-slate-300:hover svg {
+  color: #15803d !important;
+}
+
+/* دکمه ورود در نوبار تم لایت */
+html.light nav a[href="/login"]:hover {
+  background-color: rgba(226, 232, 240, 0.9) !important;
+  color: #15803d !important;
+}
+
+/* دکمه سوییچر تم در تم لایت */
+html.light nav button[aria-label="تغییر تم"]:hover {
+  background-color: #e2e8f0 !important;
+  border-color: #16a34a !important;
+  color: #15803d !important;
+}
+
+/* باکس دکمه حساب کاربری در نوبار */
+html.light nav div[ref] > button,
+html.light nav button.bg-slate-900\/80 {
+  background-color: #ffffff !important;
+  border-color: rgba(203, 213, 225, 0.9) !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light nav div[ref] > button:hover {
+  background-color: #f1f5f9 !important;
+  border-color: #16a34a !important;
+}
+
+/* منوی بازشونده (دراپ‌داون) حساب کاربری */
+html.light nav div.absolute.left-0,
+html.light nav .bg-slate-900\/95 {
+  background-color: #ffffff !important;
+  border-color: rgba(203, 213, 225, 0.9) !important;
+  box-shadow: 0 15px 40px rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light nav div.absolute.left-0 .border-b,
+html.light nav div.absolute.left-0 .h-\[1px\] {
+  border-color: #e2e8f0 !important;
+  background-color: #e2e8f0 !important;
+}
+
+html.light nav div.absolute.left-0 a:hover {
+  background-color: #f1f5f9 !important;
+  color: #15803d !important;
+}
+
+html.light nav div.absolute.left-0 button:hover {
+  background-color: #fee2e2 !important;
+  color: #dc2626 !important;
+}
+
+html.light h1:not(.text-transparent),
+html.light h2:not(.text-transparent),
+html.light h3:not(.text-transparent),
+html.light h4:not(.text-transparent),
+html.light .text-white {
+  color: #0f172a !important;
+}
+
+/* گرادینت تایتل هیرو در تم لایت */
+html.light h1.bg-gradient-to-r,
+html.light h1.from-white {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #334155 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+/* متن‌های توضیحات و زیرعنوان‌ها */
+html.light p,
+html.light .text-slate-300\/80,
+html.light .text-gray-400,
+html.light .text-slate-400 {
+  color: #334155 !important;
+}
+
+html.light .text-gray-500,
+html.light .text-slate-500 {
+  color: #64748b !important;
+}
+
+html.light .text-slate-100,
+html.light .text-slate-200,
+html.light .text-slate-300,
+html.light .text-gray-200,
+html.light .text-gray-300 {
+  color: #1e293b !important;
+}
+
+/* اصلاح رنگ متن‌های سبز در تم لایت برای خوانایی و کنتراست عمیق */
+html.light .text-green-400,
+html.light .text-green-300,
+html.light .text-emerald-400,
+html.light .text-emerald-300 {
+  color: #15803d !important; /* سبز جنگلی/زمردی پررنگ و خوانا */
+}
+
+html.light span.bg-gradient-to-l.from-green-400 {
+  background-image: linear-gradient(to left, #15803d, #047857) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+html.light .bg-green-500\/10,
+html.light .bg-emerald-500\/10 {
+  background-color: rgba(34, 197, 94, 0.12) !important;
+  border-color: rgba(34, 197, 94, 0.3) !important;
+}
+
+html.light .bg-green-500\/20,
+html.light .bg-emerald-500\/20 {
+  background-color: rgba(34, 197, 94, 0.18) !important;
+  border-color: rgba(34, 197, 94, 0.4) !important;
+}
+
+/* رنگ‌های مکمل آبی و قرمز گیمینگی در تم لایت */
+html.light .text-blue-500,
+html.light .text-blue-600 {
+  color: #2563eb !important;
+}
+
+html.light .text-rose-500,
+html.light .text-rose-600,
+html.light .text-red-500 {
+  color: #e11d48 !important;
+}
+
+html.light .bg-blue-500\/10 {
+  background-color: rgba(37, 99, 235, 0.1) !important;
+  border-color: rgba(37, 99, 235, 0.25) !important;
+}
+
+html.light .bg-rose-500\/10 {
+  background-color: rgba(225, 29, 72, 0.1) !important;
+  border-color: rgba(225, 29, 72, 0.25) !important;
+}
+
+/* لینک‌های منو و ناوبری */
+html.light nav a.text-gray-300 {
+  color: #334155 !important;
+}
+html.light nav a.text-gray-300:hover {
+  color: #15803d !important;
+  background-color: rgba(226, 232, 240, 0.8) !important;
+}
+
+/* دسته‌بندی‌ها، دکمه‌ها و المان‌های تعاملی */
+html.light button,
+html.light .btn,
+html.light a.btn {
+  color: #0f172a;
+}
+
+/* اصلاح دکمه‌های تیره/سیاه در تم لایت */
+html.light button.bg-gray-900,
+html.light button.bg-slate-900,
+html.light button.bg-slate-800,
+html.light button.bg-gray-800,
+html.light .bg-gray-900,
+html.light .bg-slate-900,
+html.light a.bg-gray-900,
+html.light a.bg-slate-900 {
+  background-color: #f8fafc !important;
+  color: #1e293b !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light button.bg-gray-900:hover,
+html.light button.bg-slate-900:hover,
+html.light a.bg-gray-900:hover,
+html.light a.bg-slate-900:hover {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  border-color: #22c55e !important;
+}
+
+/* دکمه‌های گرادینت اصلی (مثل ثبت‌نام، ورود، سرچ) */
+html.light .bg-gradient-to-r.from-green-500 {
+  color: #052e16 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 15px rgba(34, 197, 94, 0.25) !important;
+}
+
+/* دکمه سوییچر تم در تم لایت */
+html.light button[aria-label="تغییر تم"] {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+/* کارت‌ها و المان‌های شیشه‌ای - مات و چشم‌نواز */
+html.light .bg-slate-900\/80,
+html.light .bg-slate-900\/70,
+html.light .bg-slate-900\/60,
+html.light .bg-slate-900\/50,
+html.light .bg-slate-900\/40,
+html.light .bg-gray-900\/80,
+html.light .bg-gray-900\/70,
+html.light .bg-gray-900\/60,
+html.light .bg-gray-900\/50,
+html.light .bg-gray-900\/40,
+html.light .bg-gray-900\/30,
+html.light .bg-gray-950,
+html.light .bg-gray-950\/80,
+html.light .bg-gray-950\/60,
+html.light .bg-slate-950,
+html.light .bg-slate-950\/80,
+html.light .bg-slate-950\/90 {
+  background-color: rgba(248, 250, 252, 0.92) !important;
+  border-color: rgba(203, 213, 225, 0.85) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+}
+
+/* بج‌های وضعیت و تکست‌های برچسب */
+html.light .bg-black\/70,
+html.light .bg-black\/75,
+html.light .bg-black\/80,
+html.light .bg-black\/90,
+html.light .bg-slate-950\/80 {
+  background-color: rgba(241, 245, 249, 0.95) !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+/* کادرهای جستجو و اینپوت‌ها */
+html.light input,
+html.light textarea,
+html.light select {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03) !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* بوردرها و خطوط جداکننده */
+html.light .border-slate-800,
+html.light .border-slate-800\/80,
+html.light .border-slate-800\/90,
+html.light .border-gray-800,
+html.light .border-gray-800\/80,
+html.light .border-gray-800\/60,
+html.light .border-gray-800\/40 {
+  border-color: rgba(203, 213, 225, 0.8) !important;
+}
+
+html.light .bg-slate-800,
+html.light .bg-gray-800 {
+  background-color: #e2e8f0 !important;
+}
+
+/* منو ناوبری موبایل در تم لایت */
+html.light .bg-gray-950.fixed,
+html.light .bg-gray-950\/80,
+html.light .bg-slate-950.fixed {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* فوتر */
+html.light footer {
+  background-color: rgba(241, 245, 249, 0.95) !important;
+  border-color: rgba(203, 213, 225, 0.8) !important;
+}
+
+/* دراپ‌داون کاربر */
+html.light .bg-gray-950\/95 {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* اسکرول‌بار مرورگر اصلی */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -36,11 +495,20 @@ body {
   background: #0a0a0a;
 }
 
+html.light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
 ::-webkit-scrollbar-thumb {
   background: #374151;
   border-radius: 9999px;
   border: 2px solid #0a0a0a;
   transition: all 0.2s ease;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border: 2px solid #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb:hover {

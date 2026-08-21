@@ -39,6 +39,7 @@ import {
 } from 'lucide-react';
 import { showSuccessAlert, showErrorAlert, showToast } from '@/utils/swal';
 import { useAuth } from '@/context/AuthContext';
+import { useTheme } from '@/context/ThemeContext';
 
 // ایمپورت Swiper برای اسلایدر گالری لوپ
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -74,7 +75,7 @@ const DEFAULT_FALLBACK_GAME = {
 };
 
 // کامپوننت بازگشتی نمایش دیدگاه‌ها با قابلیت پاسخ در پاسخ نامحدود (Recursive Threaded Comments)
-function CommentItem({ comment, depth = 0, onReply, revealedSpoilers, toggleSpoilerReveal }) {
+function CommentItem({ comment, depth = 0, onReply, revealedSpoilers, toggleSpoilerReveal, isDark }) {
   const authorName = comment.user?.name || comment.creator?.name || comment.user?.username || 'کاربر گیم‌هاب';
   const avatar = comment.user?.avatar || (authorName ? authorName[0] : '🎮');
   const isCommentSpoiler = Boolean(comment.isSpoiler);
@@ -88,40 +89,42 @@ function CommentItem({ comment, depth = 0, onReply, revealedSpoilers, toggleSpoi
     <div
       className={`space-y-3 transition-all ${
         isNested
-          ? 'mr-2 sm:mr-6 mt-3.5 pr-3 sm:pr-4 border-r-2 border-r-green-500/30'
-          : 'bg-gray-900/30 border border-gray-800/80 rounded-2xl p-4 sm:p-6'
+          ? 'mr-2 sm:mr-6 mt-3.5 pr-3 sm:pr-4 border-r-2 border-r-green-500/40'
+          : isDark
+          ? 'bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 sm:p-6'
+          : 'bg-white/95 border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm'
       }`}
     >
-      <div className={isNested ? 'bg-gray-950/70 border border-gray-800/80 rounded-2xl p-3.5 sm:p-4.5 space-y-3' : 'space-y-3'}>
+      <div className={isNested ? (isDark ? 'bg-slate-950/70 border border-slate-800/80 rounded-2xl p-3.5 sm:p-4.5 space-y-3' : 'bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4.5 space-y-3') : 'space-y-3'}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <div
               className={`rounded-xl flex items-center justify-center font-bold shrink-0 ${
                 isNested
-                  ? 'w-8 h-8 bg-gray-900 border border-gray-800 text-xs'
-                  : 'w-10 h-10 bg-green-500/10 border border-green-500/30 text-green-400 text-base'
+                  ? isDark ? 'w-8 h-8 bg-slate-900 border border-slate-800 text-xs text-slate-200' : 'w-8 h-8 bg-white border border-slate-200 text-xs text-slate-700 shadow-xs'
+                  : isDark ? 'w-10 h-10 bg-green-500/10 border border-green-500/30 text-green-400 text-base' : 'w-10 h-10 bg-emerald-50 border border-emerald-300 text-emerald-700 text-base'
               }`}
             >
               {avatar}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-white text-xs sm:text-sm block">
+                <span className={`font-bold text-xs sm:text-sm block ${isDark ? 'text-white' : 'text-slate-900'}`}>
                   {authorName}
                 </span>
                 {isCommentSpoiler && (
-                  <span className="px-2 py-0.5 bg-red-500/15 text-red-400 border border-red-500/30 rounded-md text-[10px] font-bold flex items-center gap-1">
+                  <span className="px-2 py-0.5 bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 rounded-md text-[10px] font-bold flex items-center gap-1">
                     <AlertTriangle className="w-3 h-3" />
                     حاوی اسپویل
                   </span>
                 )}
                 {isNested && (
-                  <span className="text-[10px] text-green-400/80 font-mono hidden sm:inline-block">
+                  <span className="text-[10px] text-emerald-600 dark:text-green-400 font-mono hidden sm:inline-block">
                     [پاسخ]
                   </span>
                 )}
               </div>
-              <span className="text-[11px] text-gray-500">
+              <span className={`text-[11px] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
                 {comment.createdAt ? new Date(comment.createdAt).toLocaleDateString('fa-IR') : 'به‌تازگی'}
               </span>
             </div>
@@ -129,14 +132,20 @@ function CommentItem({ comment, depth = 0, onReply, revealedSpoilers, toggleSpoi
 
           <div className="flex items-center gap-2">
             {!comment.isAnswer && comment.score && (
-              <div className="px-2.5 py-1 bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 rounded-lg text-xs font-black font-mono">
+              <div className={`px-2.5 py-1 rounded-lg text-xs font-black font-mono border ${
+                isDark ? 'bg-yellow-500/10 border-yellow-500/20 text-yellow-400' : 'bg-amber-50 border-amber-200 text-amber-700'
+              }`}>
                 ★ {comment.score} / ۱۰
               </div>
             )}
             <button
               type="button"
               onClick={() => onReply(comment)}
-              className="px-2.5 py-1 bg-gray-900 hover:bg-green-500/20 text-gray-400 hover:text-green-400 border border-gray-800 hover:border-green-500/40 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer border ${
+                isDark 
+                  ? 'bg-slate-900 hover:bg-green-500/20 text-slate-400 hover:text-green-400 border-slate-800 hover:border-green-500/40' 
+                  : 'bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border-slate-200 hover:border-emerald-300'
+              }`}
               title="پاسخ دادن به این دیدگاه"
             >
               <CornerDownLeft className="w-3.5 h-3.5" />
@@ -147,15 +156,15 @@ function CommentItem({ comment, depth = 0, onReply, revealedSpoilers, toggleSpoi
 
         {/* محتوای نظر با قابلیت اسپویل */}
         {isCommentSpoiler && !isRevealed ? (
-          <div className="p-3.5 sm:p-4 bg-red-500/5 border border-red-500/20 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-red-400 text-xs">
+          <div className="p-3.5 sm:p-4 bg-rose-500/5 border border-rose-500/20 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 text-xs">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>این دیدگاه حاوی اطلاعات حساس و اسپویل داستان بازی است!</span>
             </div>
             <button
               type="button"
               onClick={() => toggleSpoilerReveal(comment._id)}
-              className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto"
+              className="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 border border-rose-500/40 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto"
             >
               <Eye className="w-3.5 h-3.5" />
               <span>نمایش متن اسپویل</span>
@@ -163,7 +172,7 @@ function CommentItem({ comment, depth = 0, onReply, revealedSpoilers, toggleSpoi
           </div>
         ) : (
           <div className="relative">
-            <p className="text-gray-300 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">
+            <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
               {comment.body || comment.text}
             </p>
             {isCommentSpoiler && isRevealed && (
@@ -171,7 +180,7 @@ function CommentItem({ comment, depth = 0, onReply, revealedSpoilers, toggleSpoi
                 <button
                   type="button"
                   onClick={() => toggleSpoilerReveal(comment._id)}
-                  className="text-[11px] text-gray-500 hover:text-red-400 flex items-center gap-1 cursor-pointer"
+                  className={`text-[11px] flex items-center gap-1 cursor-pointer ${isDark ? 'text-slate-500 hover:text-rose-400' : 'text-slate-400 hover:text-rose-600'}`}
                 >
                   <EyeOff className="w-3 h-3" />
                   <span>مخفی کردن اسپویل</span>
@@ -193,6 +202,7 @@ function CommentItem({ comment, depth = 0, onReply, revealedSpoilers, toggleSpoi
               onReply={onReply}
               revealedSpoilers={revealedSpoilers}
               toggleSpoilerReveal={toggleSpoilerReveal}
+              isDark={isDark}
             />
           ))}
         </div>
@@ -204,33 +214,99 @@ function CommentItem({ comment, depth = 0, onReply, revealedSpoilers, toggleSpoi
 export default function GameDetailPage() {
   const params = useParams();
   const gameId = params?.id;
+
   const { user, isLoggedIn } = useAuth();
+  const { isDark } = useTheme();
 
   const [game, setGame] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-
-  const [activeTab, setActiveTab] = useState('review'); // review, system, comments, trailer
+  const [activeTab, setActiveTab] = useState('review'); // review, system, trailer, comments
   const [activeIndex, setActiveIndex] = useState(0);
   const [mainSwiper, setMainSwiper] = useState(null);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  // فرم ثبت نظر و پاسخ
+  // نظرات و نقد کاربران
+  const [reviewsList, setReviewsList] = useState([]);
   const [newComment, setNewComment] = useState('');
   const [userRating, setUserRating] = useState(9);
   const [hoverRating, setHoverRating] = useState(0);
   const [isSpoiler, setIsSpoiler] = useState(false);
-  const [replyToComment, setReplyToComment] = useState(null); // { id, userName, text }
-  const [revealedSpoilers, setRevealedSpoilers] = useState({}); // { [commentId]: true }
-  const [reviewsList, setReviewsList] = useState([]);
+  const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+
+  // ریپلای به نظر مشخص
+  const [replyToComment, setReplyToComment] = useState(null);
+
+  // وضعیت آشکارسازی اسپویل برای هر کامنت
+  const [revealedSpoilers, setRevealedSpoilers] = useState({});
 
   const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/v1';
 
-  // دریافت نظرات تایید شده بازی از اندپوینت نظرات
-  const fetchGameComments = useCallback(async (targetGameId) => {
-    if (!targetGameId) return;
+  // تابع استانداردسازی و تمیز کردن نمایش رم
+  const formatRam = (rawRam) => {
+    if (!rawRam) return '۸ گیگابایت (8 GB)';
+    let cleaned = String(rawRam).trim();
+    // اگر "12 GB RAM" بود به "12 گیگابایت (12 GB)" یا فرمت شکیل تبدیل شود
+    const match = cleaned.match(/(\d+)\s*(?:GB|گیگابایت)?/i);
+    if (match) {
+      const num = match[1];
+      return `${num} گیگابایت (${num} GB)`;
+    }
+    return cleaned;
+  };
+
+  // دریافت اطلاعات کامل بازی
+  useEffect(() => {
+    async function fetchGame() {
+      try {
+        setIsLoading(true);
+        const res = await fetch(`${API_URL}/catalog/${gameId}`);
+        if (res.ok) {
+          const data = await res.json();
+          setGame(data);
+        } else {
+          setGame(DEFAULT_FALLBACK_GAME);
+        }
+      } catch {
+        setGame(DEFAULT_FALLBACK_GAME);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    if (gameId) {
+      fetchGame();
+    }
+  }, [gameId, API_URL]);
+
+  // بررسی وضعیت بوکمارک بازی توسط کاربر لاگین شده
+  useEffect(() => {
+    async function checkBookmark() {
+      if (!isLoggedIn || !game?._id) return;
+      try {
+        const res = await fetch(`${API_URL}/users/profile`, {
+          credentials: 'include',
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const isMarked = data.bookmarks?.some(
+            (b) => (b._id || b).toString() === game._id.toString()
+          );
+          setIsBookmarked(Boolean(isMarked));
+        }
+      } catch {
+        // ادامه
+      }
+    }
+
+    checkBookmark();
+  }, [isLoggedIn, game, API_URL]);
+
+  // دریافت دیدگاه‌های تایید شده بازی
+  const fetchGameReviews = useCallback(async () => {
+    if (!game?._id) return;
     try {
-      const res = await fetch(`${API_URL}/comments/game/${targetGameId}`);
+      const res = await fetch(`${API_URL}/comments/game/${game._id}`);
       if (res.ok) {
         const data = await res.json();
         setReviewsList(Array.isArray(data) ? data : []);
@@ -238,36 +314,13 @@ export default function GameDetailPage() {
     } catch {
       // ادامه
     }
-  }, [API_URL]);
+  }, [game, API_URL]);
 
-  // دریافت بازی از بک‌اند
   useEffect(() => {
-    async function fetchGameDetail() {
-      if (!gameId) return;
-      setIsLoading(true);
-      try {
-        const targetId = decodeURIComponent(gameId);
-        const res = await fetch(`${API_URL}/catalog/${encodeURIComponent(targetId)}`);
-        if (res.ok) {
-          const data = await res.json();
-          setGame(data);
-          if (data._id) {
-            fetchGameComments(data._id);
-          }
-        } else {
-          setGame(DEFAULT_FALLBACK_GAME);
-        }
-      } catch (err) {
-        console.error('Error fetching game detail:', err);
-        setGame(DEFAULT_FALLBACK_GAME);
-      } finally {
-        setIsLoading(false);
-      }
-    }
+    fetchGameReviews();
+  }, [fetchGameReviews]);
 
-    fetchGameDetail();
-  }, [gameId, API_URL, fetchGameComments]);
-
+  // تاگل نمایش اسپویل
   const toggleSpoilerReveal = (commentId) => {
     setRevealedSpoilers((prev) => ({
       ...prev,
@@ -275,126 +328,119 @@ export default function GameDetailPage() {
     }));
   };
 
+  // شروع فرآیند پاسخ به یک نظر
   const handleStartReply = (comment) => {
-    const authorName = comment.user?.name || comment.creator?.name || comment.user?.username || 'کاربر';
-    setReplyToComment({
-      id: comment._id,
-      userName: authorName,
-      text: comment.body?.slice(0, 70),
-    });
-    // اسکرول به فرم کامنت
+    setReplyToComment(comment);
+    // اسکرول نرم به فرم ارسال نظر
     const formElement = document.getElementById('comment-form-section');
     if (formElement) {
       formElement.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
+  // لغو فرآیند پاسخ
   const handleCancelReply = () => {
     setReplyToComment(null);
   };
 
-  const [isSubmittingComment, setIsSubmittingComment] = useState(false);
-
+  // ارسال دیدگاه یا پاسخ به دیدگاه
   const handleAddReview = async (e) => {
     e.preventDefault();
-    if (!newComment.trim()) {
-      showErrorAlert('خطای ورودی', 'لطفاً متن نظر خود را وارد کنید.');
-      return;
-    }
 
     if (!isLoggedIn) {
       showErrorAlert(
-        'ورود به حساب کاربری',
-        'برای ثبت نظر و امتیاز به بازی‌ها، ابتدا باید وارد حساب کاربری خود شوید.'
+        'ورود به حساب کاربری الزامی است',
+        'برای ثبت نقد، امتیاز یا پاسخ به دیدگاه‌ها، لطفاً ابتدا وارد حساب کاربری خود شوید.'
       );
       return;
     }
 
-    if (!game?._id) return;
+    if (!newComment.trim()) {
+      showErrorAlert('خطای ورودی', 'لطفاً متن دیدگاه خود را بنویسید.');
+      return;
+    }
 
     setIsSubmittingComment(true);
 
     try {
-      const res = await fetch(`${API_URL}/comments`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          body: newComment.trim(),
-          gameId: game._id,
-          score: userRating,
-          isSpoiler: isSpoiler,
-          mainCommentId: replyToComment?.id || null,
-        }),
-      });
+      let res;
+      if (replyToComment) {
+        // ارسال پاسخ به دیدگاه (فرمت بک‌اند گیم‌هاب)
+        res = await fetch(`${API_URL}/comments/reply/${replyToComment._id}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            text: newComment.trim(),
+            isSpoiler,
+          }),
+        });
+      } else {
+        // ثبت دیدگاه اصلی جدید
+        res = await fetch(`${API_URL}/comments`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            game: game._id,
+            body: newComment.trim(),
+            score: userRating,
+            isSpoiler,
+          }),
+        });
+      }
 
       const data = await res.json();
+
       if (res.ok) {
         showSuccessAlert(
-          replyToComment ? 'پاسخ شما ثبت شد' : 'دیدگاه شما ثبت گردید',
-          data.message || 'دیدگاه شما با موفقیت ثبت شد و پس از بررسی و تایید تیم مدیریت در سایت منتشر خواهد شد.',
-          'بسیار عالی'
+          'دیدگاه شما با موفقیت ثبت شد!',
+          'نظر شما در صف تایید مدیریت گیم‌هاب قرار گرفت و پس از بازبینی منتشر خواهد شد.',
+          'متشکرم'
         );
         setNewComment('');
         setIsSpoiler(false);
         setReplyToComment(null);
+        fetchGameReviews();
       } else {
-        showErrorAlert('خطا در ثبت دیدگاه', data.message || 'خطایی رخ داد.');
+        showErrorAlert('خطا در ثبت', data.message || 'خطایی در ثبت دیدگاه رخ داد.');
       }
     } catch {
-      showErrorAlert('خطا', 'خطای شبکه در ارسال دیدگاه.');
+      showErrorAlert('خطا', 'خطای شبکه در برقراری ارتباط با سرور.');
     } finally {
       setIsSubmittingComment(false);
     }
   };
 
-  // پردازش کاور و تصاویر
+  // آدرس تصاویر
   const coverUrl = useMemo(() => {
     if (!game?.image) return DEFAULT_FALLBACK_GAME.image;
     if (game.image.startsWith('http')) return game.image;
     return `http://localhost:5000/games/covers/${game.image}`;
   }, [game]);
 
-  // گالری اسکرین‌شات‌ها (حداقل شامل کاور و گالری)
   const allScreenshots = useMemo(() => {
-    const list = [coverUrl];
+    const list = [];
+    if (coverUrl) list.push(coverUrl);
     if (Array.isArray(game?.gallery)) {
-      game.gallery.forEach((g) => {
-        if (g) {
-          const url = g.startsWith('http') ? g : `http://localhost:5000/games/covers/${g}`;
-          list.push(url);
+      game.gallery.forEach((img) => {
+        if (img) {
+          const fullImg = img.startsWith('http') ? img : `http://localhost:5000/games/covers/${img}`;
+          if (!list.includes(fullImg)) list.push(fullImg);
         }
       });
     }
-    return list;
+    return list.length > 0 ? list : [coverUrl];
   }, [coverUrl, game]);
-
-  const getScoreColor = (score) => {
-    if (score >= 9) return 'text-green-400';
-    if (score >= 7.5) return 'text-yellow-400';
-    return 'text-orange-400';
-  };
-
-  // بررسی وضعیت بوکمارک بودن بازی برای کاربر
-  useEffect(() => {
-    if (user && Array.isArray(user.bookmarks) && game?._id) {
-      const bookmarked = user.bookmarks.some(
-        (b) => (b._id || b).toString() === game._id.toString()
-      );
-      setIsBookmarked(bookmarked);
-    }
-  }, [user, game]);
 
   const handleToggleBookmark = async () => {
     if (!isLoggedIn) {
       showErrorAlert(
-        'ورود به حساب کاربری',
-        'برای نشان‌کردن بازی‌ها و ذخیره در پنل کاربری، ابتدا وارد حساب خود شوید.'
+        'ورود به حساب الزامی است',
+        'برای افزودن بازی به لیست نشان‌ها، لطفاً ابتدا وارد حساب کاربری خود شوید.'
       );
       return;
     }
-
-    if (!game?._id) return;
 
     try {
       const res = await fetch(`${API_URL}/users/bookmarks/${game._id}`, {
@@ -424,9 +470,41 @@ export default function GameDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-black flex flex-col items-center justify-center text-white" dir="rtl">
-        <Loader2 className="w-12 h-12 text-green-400 animate-spin mb-4" />
-        <p className="text-gray-400 font-bold text-sm">در حال بارگذاری نقد تخصصی و مشخصات بازی...</p>
+      <div className={`min-h-screen flex flex-col items-center justify-center ${isDark ? 'bg-black text-white' : 'bg-slate-50 text-slate-900'}`} dir="rtl">
+        <Loader2 className="w-12 h-12 text-emerald-500 animate-spin mb-4" />
+        <p className={`font-bold text-sm ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>در حال بارگذاری نقد تخصصی و مشخصات بازی...</p>
+      </div>
+    );
+  }
+
+  // اگر وضعیت انتشار بازی روی «به‌زودی» باشد، اجازه ورود داده نمی‌شود
+  if (game?.status === 'coming-soon') {
+    return (
+      <div className={`min-h-screen flex flex-col items-center justify-center px-4 py-20 relative overflow-hidden ${isDark ? 'bg-black text-white' : 'bg-slate-50 text-slate-900'}`} dir="rtl">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-yellow-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className={`backdrop-blur-xl border rounded-3xl p-8 sm:p-12 text-center max-w-lg w-full relative z-10 shadow-lg ${
+          isDark ? 'bg-slate-900/60 border-yellow-500/30' : 'bg-white/95 border-amber-200 shadow-sm'
+        }`}>
+          <div className="w-20 h-20 rounded-3xl bg-yellow-500/10 border border-yellow-500/30 flex items-center justify-center text-yellow-500 mx-auto mb-6 shadow-[0_0_20px_rgba(234,179,8,0.2)] animate-pulse">
+            <Calendar className="w-10 h-10" />
+          </div>
+          <span className="px-3.5 py-1 bg-yellow-500/10 border border-yellow-500/30 text-amber-600 dark:text-yellow-400 rounded-full text-xs font-black inline-block mb-3">
+            وضعیت: به‌زودی (Coming Soon)
+          </span>
+          <h1 className={`text-2xl sm:text-3xl font-black mb-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            {game.title}
+          </h1>
+          <p className={`text-xs sm:text-sm leading-relaxed mb-8 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+            این بازی در حال حاضر در مرحله آماده‌سازی و انتشار قرار دارد و صفحه نقد و بررسی تخصصی آن پس از انتشار رسمی فعال خواهد شد.
+          </p>
+          <Link
+            href="/games"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-400 hover:to-emerald-400 text-black font-black rounded-xl text-xs sm:text-sm transition-all shadow-[0_0_25px_rgba(74,222,128,0.25)] hover:scale-[1.02]"
+          >
+            <span>بازگشت به لیست بازی‌ها</span>
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
     );
   }
@@ -439,7 +517,10 @@ export default function GameDetailPage() {
   const platforms = Array.isArray(game.platforms) ? game.platforms : [game.platforms || 'PC'];
 
   return (
-    <div className="min-h-screen bg-black text-white selection:bg-green-500 selection:text-black overflow-x-hidden" dir="rtl">
+    <div className={`min-h-screen bg-transparent selection:bg-green-500 selection:text-black overflow-x-hidden relative ${isDark ? 'text-slate-100' : 'text-slate-800'}`} dir="rtl">
+      {/* پترن گرید مشبک پس‌زمینه */}
+      <div className="fixed inset-0 bg-cyber-grid [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-50 pointer-events-none z-0"></div>
+
       {/* بک‌دراپ سینمایی پس‌زمینه */}
       <div className="absolute top-0 left-0 right-0 h-[450px] sm:h-[600px] overflow-hidden pointer-events-none z-0">
         <img
@@ -447,50 +528,54 @@ export default function GameDetailPage() {
           alt="Backdrop"
           className="w-full h-full object-cover blur-2xl opacity-25 scale-110 transition-all duration-700"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/80 to-black"></div>
+        <div className={`absolute inset-0 bg-gradient-to-b ${isDark ? 'from-slate-950/40 via-slate-950/80 to-transparent' : 'from-slate-100/40 via-slate-50/90 to-transparent'}`}></div>
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-20">
         {/* مسیر ناوبری (Breadcrumb) */}
-        <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-400 mb-6 sm:mb-8 overflow-x-auto whitespace-nowrap pb-2">
-          <Link href="/" className="hover:text-green-400 transition-colors flex items-center gap-1">
+        <div className={`flex items-center gap-2 text-xs sm:text-sm mb-6 sm:mb-8 overflow-x-auto whitespace-nowrap pb-2 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+          <Link href="/" className="hover:text-emerald-500 transition-colors flex items-center gap-1">
             <Home className="w-3.5 h-3.5" />
             <span>صفحه اصلی</span>
           </Link>
           <span>/</span>
-          <Link href="/games" className="hover:text-green-400 transition-colors">
+          <Link href="/games" className="hover:text-emerald-500 transition-colors">
             آرشیو بازی‌ها
           </Link>
           <span>/</span>
-          <span className="text-gray-200 font-bold truncate max-w-[200px] sm:max-w-none">{game.title}</span>
+          <span className={`font-bold truncate max-w-[200px] sm:max-w-none ${isDark ? 'text-slate-200' : 'text-slate-900'}`}>{game.title}</span>
         </div>
 
         {/* هدر اصلی بازی (عنوان، ژانرها، دکمه‌های اقدام) */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-6 sm:mb-8 pb-6 border-b border-gray-800/80">
+        <div className={`flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-6 sm:mb-8 pb-6 border-b ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
           <div className="space-y-2 sm:space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               {genres.map((g, gIdx) => (
                 <span
                   key={gIdx}
-                  className="px-3 py-1 bg-green-500/10 border border-green-500/30 text-green-400 rounded-full text-xs font-black"
+                  className={`px-3 py-1 rounded-full text-xs font-black border ${
+                    isDark 
+                      ? 'bg-green-500/10 border-green-500/30 text-green-400' 
+                      : 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                  }`}
                 >
                   {g}
                 </span>
               ))}
-              <div className="flex items-center gap-1 text-xs text-gray-400">
-                <Calendar className="w-3.5 h-3.5 text-gray-500" />
+              <div className={`flex items-center gap-1 text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                <Calendar className="w-3.5 h-3.5" />
                 <span>{game.releaseDate || '۲۰۲۴'}</span>
               </div>
-              <span className="text-gray-600">•</span>
-              <span className="text-xs text-gray-400 font-mono">{game.developer || game.publisher}</span>
+              <span className="text-slate-400">•</span>
+              <span className={`text-xs font-mono ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{game.developer || game.publisher}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
+            <h1 className={`text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
               {game.title}
             </h1>
 
             {game.tagline && (
-              <p className="text-gray-400 text-xs sm:text-base font-medium max-w-3xl leading-relaxed">
+              <p className={`text-xs sm:text-base font-medium max-w-3xl leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
                 {game.tagline}
               </p>
             )}
@@ -524,7 +609,9 @@ export default function GameDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 mb-10 sm:mb-14">
           {/* سمت راست: اسلایدر لوپ بزرگ و تامبنیل‌ها با Swiper (۷ ستون) */}
           <div className="lg:col-span-7 flex flex-col gap-3 sm:gap-4">
-            <div className="relative aspect-[16/9] rounded-2xl sm:rounded-3xl overflow-hidden border border-gray-800/80 bg-gray-950 shadow-[0_0_40px_rgba(0,0,0,0.8)] group">
+            <div className={`relative aspect-[16/9] rounded-2xl sm:rounded-3xl overflow-hidden border shadow-lg group ${
+              isDark ? 'border-slate-800 bg-slate-950 shadow-[0_0_40px_rgba(0,0,0,0.8)]' : 'border-slate-200 bg-slate-100 shadow-md'
+            }`}>
               <Swiper
                 onSwiper={setMainSwiper}
                 modules={[Navigation, Pagination, Autoplay]}
@@ -596,8 +683,8 @@ export default function GameDetailPage() {
                     }}
                     className={`relative shrink-0 w-16 h-11 sm:w-24 sm:h-16 rounded-lg sm:rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
                       activeIndex === idx
-                        ? 'border-green-500 shadow-[0_0_15px_rgba(74,222,128,0.4)] scale-105 opacity-100'
-                        : 'border-gray-800 opacity-60 hover:opacity-100'
+                        ? 'border-emerald-500 shadow-[0_0_15px_rgba(74,222,128,0.4)] scale-105 opacity-100'
+                        : isDark ? 'border-slate-800 opacity-60 hover:opacity-100' : 'border-slate-300 opacity-70 hover:opacity-100'
                     }`}
                   >
                     <img src={img} alt={`تصویر ${idx + 1}`} className="w-full h-full object-cover" />
@@ -610,55 +697,69 @@ export default function GameDetailPage() {
           {/* سمت چپ: کارت نمرات سه‌گانه و مشخصات (۵ ستون) */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-4 sm:gap-6">
             {/* باکس ۳ نمره اصلی (گیم‌هاب، منتقدین، متاکریتیک) */}
-            <div className="bg-gray-950/70 border border-gray-800/80 rounded-2xl sm:rounded-3xl p-4 sm:p-6 backdrop-blur-md">
+            <div className={`border rounded-2xl sm:rounded-3xl p-4 sm:p-6 backdrop-blur-md transition-colors ${
+              isDark ? 'bg-slate-950/70 border-slate-800/80' : 'bg-white/95 border-slate-200 shadow-sm'
+            }`}>
               <div className="grid grid-cols-3 gap-2.5 sm:gap-3 mb-5">
                 {/* ۱. نمره اختصاصی سایت ما (گیم‌هاب) */}
-                <div className="p-3 rounded-2xl border border-green-500/40 bg-gradient-to-b from-green-500/20 to-green-500/5 text-center shadow-[0_0_20px_rgba(74,222,128,0.15)] flex flex-col justify-between">
-                  <div className="text-[10px] sm:text-xs font-black text-green-400 mb-1 flex items-center justify-center gap-1">
+                <div className={`p-3 rounded-2xl border text-center flex flex-col justify-between ${
+                  isDark 
+                    ? 'border-green-500/40 bg-gradient-to-b from-green-500/20 to-green-500/5 shadow-[0_0_20px_rgba(74,222,128,0.15)]' 
+                    : 'border-emerald-300 bg-emerald-50/80 shadow-xs'
+                }`}>
+                  <div className="text-[10px] sm:text-xs font-black text-emerald-600 dark:text-green-400 mb-1 flex items-center justify-center gap-1">
                     <Sparkles className="w-3 h-3" />
                     <span>نمره گیم‌هاب</span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-black text-white my-0.5">{siteScore}</div>
-                  <div className="text-[9px] sm:text-[10px] text-green-400 font-mono">از ۱۰ نمره</div>
+                  <div className={`text-2xl sm:text-3xl font-black my-0.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>{siteScore}</div>
+                  <div className="text-[9px] sm:text-[10px] text-emerald-600 dark:text-green-400 font-mono">از ۱۰ نمره</div>
                 </div>
 
                 {/* ۲. نمره منتقدین (نمره کلی) */}
-                <div className="p-3 rounded-2xl border border-yellow-500/30 bg-gradient-to-b from-yellow-500/15 to-yellow-500/5 text-center flex flex-col justify-between">
-                  <div className="text-[10px] sm:text-xs font-black text-yellow-400 mb-1 flex items-center justify-center gap-1">
+                <div className={`p-3 rounded-2xl border text-center flex flex-col justify-between ${
+                  isDark 
+                    ? 'border-yellow-500/30 bg-gradient-to-b from-yellow-500/15 to-yellow-500/5' 
+                    : 'border-amber-300 bg-amber-50/80 shadow-xs'
+                }`}>
+                  <div className="text-[10px] sm:text-xs font-black text-amber-600 dark:text-yellow-400 mb-1 flex items-center justify-center gap-1">
                     <Star className="w-3 h-3 fill-current" />
                     <span>نمره منتقدین</span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-black text-white my-0.5">{criticScore}</div>
-                  <div className="text-[9px] sm:text-[10px] text-yellow-400 font-mono">از ۱۰ نمره</div>
+                  <div className={`text-2xl sm:text-3xl font-black my-0.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>{criticScore}</div>
+                  <div className="text-[9px] sm:text-[10px] text-amber-600 dark:text-yellow-400 font-mono">از ۱۰ نمره</div>
                 </div>
 
                 {/* ۳. نمره متاکریتیک / متارنک */}
-                <div className="p-3 rounded-2xl border border-emerald-500/30 bg-gradient-to-b from-emerald-500/15 to-emerald-500/5 text-center flex flex-col justify-between">
-                  <div className="text-[10px] sm:text-xs font-black text-emerald-400 mb-1 flex items-center justify-center gap-1">
+                <div className={`p-3 rounded-2xl border text-center flex flex-col justify-between ${
+                  isDark 
+                    ? 'border-emerald-500/30 bg-gradient-to-b from-emerald-500/15 to-emerald-500/5' 
+                    : 'border-blue-300 bg-blue-50/80 shadow-xs'
+                }`}>
+                  <div className="text-[10px] sm:text-xs font-black text-blue-600 dark:text-emerald-400 mb-1 flex items-center justify-center gap-1">
                     <Award className="w-3 h-3" />
                     <span>نمره متا</span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-black text-white my-0.5">{metaScore}</div>
-                  <div className="text-[9px] sm:text-[10px] text-emerald-400 font-mono">از ۱۰۰ (Meta)</div>
+                  <div className={`text-2xl sm:text-3xl font-black my-0.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>{metaScore}</div>
+                  <div className="text-[9px] sm:text-[10px] text-blue-600 dark:text-emerald-400 font-mono">از ۱۰۰ (Meta)</div>
                 </div>
               </div>
 
               {/* تفکیک نمرات ۴ گانه (گرافیک، گیم‌پلی، داستان، صداگذاری) */}
-              <div className="space-y-3 pt-4 border-t border-gray-800/80">
-                <div className="text-xs font-black text-gray-300 flex items-center justify-between">
-                  <span>تفکیک نمرات تخصصی ۴ گانه:</span>
-                  <span className="text-[10px] text-green-400 font-mono">تیم تحریریه گیم‌هاب</span>
+              <div className={`space-y-3 pt-4 border-t ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
+                <div className="text-xs font-black flex items-center justify-between">
+                  <span className={isDark ? 'text-slate-300' : 'text-slate-800'}>تفکیک نمرات تخصصی ۴ گانه:</span>
+                  <span className="text-[10px] text-emerald-600 dark:text-green-400 font-mono">تیم تحریریه گیم‌هاب</span>
                 </div>
 
                 {/* ۱. گرافیک */}
                 <div>
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="text-gray-400">گرافیک و جلوه‌های بصری</span>
-                    <span className="font-bold text-green-400 font-mono">{breakdown.graphics || 8.5} / ۱۰</span>
+                    <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>گرافیک و جلوه‌های بصری</span>
+                    <span className="font-bold text-emerald-600 dark:text-green-400 font-mono">{breakdown.graphics || 8.5} / ۱۰</span>
                   </div>
-                  <div className="w-full bg-gray-900 rounded-full h-1.5 overflow-hidden">
+                  <div className={`w-full rounded-full h-1.5 overflow-hidden ${isDark ? 'bg-slate-900' : 'bg-slate-200'}`}>
                     <div
-                      className="bg-green-500 h-full rounded-full"
+                      className="bg-emerald-500 h-full rounded-full"
                       style={{ width: `${(breakdown.graphics || 8.5) * 10}%` }}
                     ></div>
                   </div>
@@ -667,12 +768,12 @@ export default function GameDetailPage() {
                 {/* ۲. گیم‌پلی */}
                 <div>
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="text-gray-400">گیم‌پلی و مکانیک‌ها</span>
-                    <span className="font-bold text-green-400 font-mono">{breakdown.gameplay || 8.5} / ۱۰</span>
+                    <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>گیم‌پلی و مکانیک‌ها</span>
+                    <span className="font-bold text-emerald-600 dark:text-green-400 font-mono">{breakdown.gameplay || 8.5} / ۱۰</span>
                   </div>
-                  <div className="w-full bg-gray-900 rounded-full h-1.5 overflow-hidden">
+                  <div className={`w-full rounded-full h-1.5 overflow-hidden ${isDark ? 'bg-slate-900' : 'bg-slate-200'}`}>
                     <div
-                      className="bg-green-500 h-full rounded-full"
+                      className="bg-emerald-500 h-full rounded-full"
                       style={{ width: `${(breakdown.gameplay || 8.5) * 10}%` }}
                     ></div>
                   </div>
@@ -681,12 +782,12 @@ export default function GameDetailPage() {
                 {/* ۳. داستان */}
                 <div>
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="text-gray-400">داستان و روایت</span>
-                    <span className="font-bold text-green-400 font-mono">{breakdown.story || 8.5} / ۱۰</span>
+                    <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>داستان و روایت</span>
+                    <span className="font-bold text-emerald-600 dark:text-green-400 font-mono">{breakdown.story || 8.5} / ۱۰</span>
                   </div>
-                  <div className="w-full bg-gray-900 rounded-full h-1.5 overflow-hidden">
+                  <div className={`w-full rounded-full h-1.5 overflow-hidden ${isDark ? 'bg-slate-900' : 'bg-slate-200'}`}>
                     <div
-                      className="bg-green-500 h-full rounded-full"
+                      className="bg-emerald-500 h-full rounded-full"
                       style={{ width: `${(breakdown.story || 8.5) * 10}%` }}
                     ></div>
                   </div>
@@ -695,12 +796,12 @@ export default function GameDetailPage() {
                 {/* ۴. صداگذاری و موسیقی */}
                 <div>
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="text-gray-400">صداگذاری و موسیقی متن</span>
-                    <span className="font-bold text-green-400 font-mono">{breakdown.soundtrack || 8.5} / ۱۰</span>
+                    <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>صداگذاری و موسیقی متن</span>
+                    <span className="font-bold text-emerald-600 dark:text-green-400 font-mono">{breakdown.soundtrack || 8.5} / ۱۰</span>
                   </div>
-                  <div className="w-full bg-gray-900 rounded-full h-1.5 overflow-hidden">
+                  <div className={`w-full rounded-full h-1.5 overflow-hidden ${isDark ? 'bg-slate-900' : 'bg-slate-200'}`}>
                     <div
-                      className="bg-green-500 h-full rounded-full"
+                      className="bg-emerald-500 h-full rounded-full"
                       style={{ width: `${(breakdown.soundtrack || 8.5) * 10}%` }}
                     ></div>
                   </div>
@@ -709,28 +810,32 @@ export default function GameDetailPage() {
             </div>
 
             {/* کارت مشخصات فنی */}
-            <div className="bg-gray-950/50 border border-gray-800 rounded-2xl sm:rounded-3xl p-4 sm:p-5 space-y-2.5 text-xs">
-              <div className="flex items-center justify-between py-1 border-b border-gray-900">
-                <span className="text-gray-400">توسعه‌دهنده:</span>
-                <span className="font-bold text-white truncate max-w-[60%] text-left">{game.developer || '-'}</span>
+            <div className={`border rounded-2xl sm:rounded-3xl p-4 sm:p-5 space-y-2.5 text-xs transition-colors ${
+              isDark ? 'bg-slate-950/50 border-slate-800' : 'bg-white/95 border-slate-200 shadow-sm'
+            }`}>
+              <div className={`flex items-center justify-between py-1 border-b ${isDark ? 'border-slate-900' : 'border-slate-100'}`}>
+                <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>توسعه‌دهنده:</span>
+                <span className={`font-bold truncate max-w-[60%] text-left ${isDark ? 'text-white' : 'text-slate-900'}`}>{game.developer || '-'}</span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-gray-900">
-                <span className="text-gray-400">ناشر:</span>
-                <span className="font-bold text-white truncate max-w-[60%] text-left">{game.publisher || '-'}</span>
+              <div className={`flex items-center justify-between py-1 border-b ${isDark ? 'border-slate-900' : 'border-slate-100'}`}>
+                <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>ناشر:</span>
+                <span className={`font-bold truncate max-w-[60%] text-left ${isDark ? 'text-white' : 'text-slate-900'}`}>{game.publisher || '-'}</span>
               </div>
               {game.engine && (
-                <div className="flex items-center justify-between py-1 border-b border-gray-900">
-                  <span className="text-gray-400">موتور بازی‌سازی:</span>
-                  <span className="font-bold text-green-400 font-mono">{game.engine}</span>
+                <div className={`flex items-center justify-between py-1 border-b ${isDark ? 'border-slate-900' : 'border-slate-100'}`}>
+                  <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>موتور بازی‌سازی:</span>
+                  <span className="font-bold text-emerald-600 dark:text-green-400 font-mono">{game.engine}</span>
                 </div>
               )}
               <div className="flex items-start justify-between py-1">
-                <span className="text-gray-400 mt-1">پلتفرم‌ها:</span>
+                <span className={`mt-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>پلتفرم‌ها:</span>
                 <div className="flex flex-wrap gap-1 justify-end max-w-[70%]">
                   {platforms.map((p) => (
                     <span
                       key={p}
-                      className="bg-gray-900 text-gray-300 border border-gray-800 px-1.5 py-0.5 rounded text-[10px] sm:text-[11px] font-bold"
+                      className={`px-1.5 py-0.5 rounded text-[10px] sm:text-[11px] font-bold border ${
+                        isDark ? 'bg-slate-900 text-slate-300 border-slate-800' : 'bg-slate-100 text-slate-700 border-slate-200'
+                      }`}
                     >
                       {p}
                     </span>
@@ -743,30 +848,32 @@ export default function GameDetailPage() {
 
         {/* تب‌های محتوایی نقد، سیستم، نظرات و تریلر */}
         <div className="mb-6 sm:mb-10">
-          <div className="flex items-center gap-2 sm:gap-4 border-b border-gray-800 pb-1 overflow-x-auto scrollbar-none whitespace-nowrap">
+          <div className={`flex items-center gap-2 sm:gap-4 border-b pb-1 overflow-x-auto scrollbar-none whitespace-nowrap ${
+            isDark ? 'border-slate-800' : 'border-slate-200'
+          }`}>
             <button
               onClick={() => setActiveTab('review')}
               className={`flex items-center gap-1.5 px-4 sm:px-6 py-2.5 sm:py-3 font-black text-xs sm:text-base transition-all relative cursor-pointer shrink-0 ${
-                activeTab === 'review' ? 'text-green-400' : 'text-gray-500 hover:text-gray-300'
+                activeTab === 'review' ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : (isDark ? 'text-slate-500 hover:text-slate-300' : 'text-slate-400 hover:text-slate-700')
               }`}
             >
               <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               نقد و بررسی کامل
               {activeTab === 'review' && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-green-400 shadow-[0_0_12px_rgba(74,222,128,0.9)]"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-500 shadow-[0_0_12px_rgba(74,222,128,0.9)]"></div>
               )}
             </button>
 
             <button
               onClick={() => setActiveTab('system')}
               className={`flex items-center gap-1.5 px-4 sm:px-6 py-2.5 sm:py-3 font-black text-xs sm:text-base transition-all relative cursor-pointer shrink-0 ${
-                activeTab === 'system' ? 'text-green-400' : 'text-gray-500 hover:text-gray-300'
+                activeTab === 'system' ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : (isDark ? 'text-slate-500 hover:text-slate-300' : 'text-slate-400 hover:text-slate-700')
               }`}
             >
               <Cpu className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               سیستم مورد نیاز
               {activeTab === 'system' && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-green-400 shadow-[0_0_12px_rgba(74,222,128,0.9)]"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-500 shadow-[0_0_12px_rgba(74,222,128,0.9)]"></div>
               )}
             </button>
 
@@ -774,13 +881,13 @@ export default function GameDetailPage() {
               <button
                 onClick={() => setActiveTab('trailer')}
                 className={`flex items-center gap-1.5 px-4 sm:px-6 py-2.5 sm:py-3 font-black text-xs sm:text-base transition-all relative cursor-pointer shrink-0 ${
-                  activeTab === 'trailer' ? 'text-green-400' : 'text-gray-500 hover:text-gray-300'
+                  activeTab === 'trailer' ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : (isDark ? 'text-slate-500 hover:text-slate-300' : 'text-slate-400 hover:text-slate-700')
                 }`}
               >
                 <Film className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 تریلر و ویدیو
                 {activeTab === 'trailer' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-green-400 shadow-[0_0_12px_rgba(74,222,128,0.9)]"></div>
+                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-500 shadow-[0_0_12px_rgba(74,222,128,0.9)]"></div>
                 )}
               </button>
             )}
@@ -788,13 +895,13 @@ export default function GameDetailPage() {
             <button
               onClick={() => setActiveTab('comments')}
               className={`flex items-center gap-1.5 px-4 sm:px-6 py-2.5 sm:py-3 font-black text-xs sm:text-base transition-all relative cursor-pointer shrink-0 ${
-                activeTab === 'comments' ? 'text-green-400' : 'text-gray-500 hover:text-gray-300'
+                activeTab === 'comments' ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : (isDark ? 'text-slate-500 hover:text-slate-300' : 'text-slate-400 hover:text-slate-700')
               }`}
             >
               <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               نظرات کاربران ({reviewsList.length})
               {activeTab === 'comments' && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-green-400 shadow-[0_0_12px_rgba(74,222,128,0.9)]"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-500 shadow-[0_0_12px_rgba(74,222,128,0.9)]"></div>
               )}
             </button>
           </div>
@@ -805,24 +912,30 @@ export default function GameDetailPage() {
           <div className="space-y-8 sm:space-y-10 animate-fade-in">
             {/* مقدمه و داستان */}
             {game.shortDescription && (
-              <div className="bg-gray-900/30 border border-gray-800 rounded-2xl sm:rounded-3xl p-5 sm:p-8">
-                <h3 className="text-base sm:text-xl font-black text-white mb-3 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-green-400" />
+              <div className={`border rounded-2xl sm:rounded-3xl p-5 sm:p-8 transition-colors ${
+                isDark ? 'bg-slate-900/30 border-slate-800' : 'bg-white/95 border-slate-200 shadow-sm'
+              }`}>
+                <h3 className={`text-base sm:text-xl font-black mb-3 flex items-center gap-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-500" />
                   خلاصه داستان و مقدمه
                 </h3>
-                <p className="text-gray-300 text-xs sm:text-base leading-relaxed sm:leading-loose">
+                <p className={`text-xs sm:text-base leading-relaxed sm:leading-loose ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                   {game.shortDescription}
                 </p>
               </div>
             )}
 
             {/* متن اصلی نقد */}
-            <div className="bg-gray-900/30 border border-gray-800 rounded-2xl sm:rounded-3xl p-5 sm:p-8">
-              <h3 className="text-base sm:text-xl font-black text-white mb-4 flex items-center gap-2">
-                <Award className="w-4 h-4 sm:w-5 sm:h-5 text-green-400" />
+            <div className={`border rounded-2xl sm:rounded-3xl p-5 sm:p-8 transition-colors ${
+              isDark ? 'bg-slate-900/30 border-slate-800' : 'bg-white/95 border-slate-200 shadow-sm'
+            }`}>
+              <h3 className={`text-base sm:text-xl font-black mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                <Award className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-500" />
                 تحلیل و نقد تخصصی گیم‌هاب
               </h3>
-              <div className="text-gray-300 text-xs sm:text-base leading-relaxed sm:leading-loose whitespace-pre-line space-y-4">
+              <div className={`text-xs sm:text-base leading-relaxed sm:leading-loose whitespace-pre-line space-y-4 ${
+                isDark ? 'text-slate-300' : 'text-slate-700'
+              }`}>
                 {game.description}
               </div>
             </div>
@@ -832,15 +945,17 @@ export default function GameDetailPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                 {/* نقاط قوت */}
                 {game.pros?.length > 0 && (
-                  <div className="bg-green-500/5 border border-green-500/20 rounded-2xl sm:rounded-3xl p-5 sm:p-6">
-                    <h4 className="text-sm sm:text-base font-black text-green-400 flex items-center gap-2 mb-4">
+                  <div className={`border rounded-2xl sm:rounded-3xl p-5 sm:p-6 ${
+                    isDark ? 'bg-green-500/5 border-green-500/20' : 'bg-emerald-50/70 border-emerald-200'
+                  }`}>
+                    <h4 className="text-sm sm:text-base font-black text-emerald-600 dark:text-green-400 flex items-center gap-2 mb-4">
                       <ThumbsUp className="w-4 h-4 sm:w-5 sm:h-5" />
                       نقاط قوت بازی
                     </h4>
                     <ul className="space-y-2.5 sm:space-y-3">
                       {game.pros.map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-300">
-                          <CheckCircle2 className="w-4 h-4 text-green-400 shrink-0 mt-0.5" />
+                        <li key={idx} className={`flex items-start gap-2.5 text-xs sm:text-sm ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -850,15 +965,17 @@ export default function GameDetailPage() {
 
                 {/* نقاط ضعف */}
                 {game.cons?.length > 0 && (
-                  <div className="bg-red-500/5 border border-red-500/20 rounded-2xl sm:rounded-3xl p-5 sm:p-6">
-                    <h4 className="text-sm sm:text-base font-black text-red-400 flex items-center gap-2 mb-4">
+                  <div className={`border rounded-2xl sm:rounded-3xl p-5 sm:p-6 ${
+                    isDark ? 'bg-rose-500/5 border-rose-500/20' : 'bg-rose-50/70 border-rose-200'
+                  }`}>
+                    <h4 className="text-sm sm:text-base font-black text-rose-600 dark:text-rose-400 flex items-center gap-2 mb-4">
                       <ThumbsDown className="w-4 h-4 sm:w-5 sm:h-5" />
                       نقاط ضعف بازی
                     </h4>
                     <ul className="space-y-2.5 sm:space-y-3">
                       {game.cons.map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-300">
-                          <XCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                        <li key={idx} className={`flex items-start gap-2.5 text-xs sm:text-sm ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                          <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -870,13 +987,19 @@ export default function GameDetailPage() {
 
             {/* جمع‌بندی و نتیجه‌گیری نهایی */}
             {game.verdict && (
-              <div className="bg-gradient-to-r from-green-500/10 via-gray-900/60 to-emerald-500/10 border border-green-500/30 rounded-2xl sm:rounded-3xl p-5 sm:p-8 relative overflow-hidden">
+              <div className={`border rounded-2xl sm:rounded-3xl p-5 sm:p-8 relative overflow-hidden transition-colors ${
+                isDark 
+                  ? 'bg-gradient-to-r from-green-500/10 via-slate-900/60 to-emerald-500/10 border-green-500/30' 
+                  : 'bg-gradient-to-r from-emerald-50 via-white to-green-50 border-emerald-200 shadow-sm'
+              }`}>
                 <div className="absolute top-0 right-0 w-32 h-32 bg-green-500/10 rounded-full blur-2xl pointer-events-none"></div>
-                <h3 className="text-base sm:text-xl font-black text-green-400 mb-3 flex items-center gap-2">
+                <h3 className="text-base sm:text-xl font-black text-emerald-600 dark:text-green-400 mb-3 flex items-center gap-2">
                   <Award className="w-4 h-4 sm:w-5 sm:h-5" />
                   حکم و نتیجه نهایی گیم‌هاب (Final Verdict)
                 </h3>
-                <p className="text-gray-200 text-xs sm:text-base leading-relaxed sm:leading-loose font-medium">
+                <p className={`text-xs sm:text-base leading-relaxed sm:leading-loose font-medium ${
+                  isDark ? 'text-slate-200' : 'text-slate-800'
+                }`}>
                   {game.verdict}
                 </p>
               </div>
@@ -888,73 +1011,81 @@ export default function GameDetailPage() {
         {activeTab === 'system' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in">
             {/* حداقل سیستم */}
-            <div className="bg-gray-900/40 border border-yellow-500/20 rounded-3xl p-6 sm:p-8">
-              <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
-                <h3 className="text-base sm:text-lg font-black text-yellow-400 flex items-center gap-2">
+            <div className={`border rounded-3xl p-6 sm:p-8 transition-colors ${
+              isDark ? 'bg-slate-900/40 border-yellow-500/20' : 'bg-white/95 border-slate-200 shadow-sm'
+            }`}>
+              <div className={`flex items-center justify-between mb-6 pb-4 border-b ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
+                <h3 className="text-base sm:text-lg font-black text-amber-600 dark:text-yellow-400 flex items-center gap-2">
                   <Cpu className="w-5 h-5" />
                   حداقل سیستم مورد نیاز
                 </h3>
-                <span className="text-xs text-yellow-400 bg-yellow-500/10 px-2.5 py-1 rounded-lg border border-yellow-500/20 font-bold">
+                <span className="text-xs text-amber-600 dark:text-yellow-400 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20 font-bold">
                   Minimum Specs
                 </span>
               </div>
 
               <div className="space-y-4 text-xs sm:text-sm">
-                <div className="flex items-center justify-between py-2 border-b border-gray-800/60">
-                  <span className="text-gray-400">سیستم‌عامل:</span>
-                  <span className="font-bold text-white">{game.systemRequirements?.minimum?.os || 'Windows 10 64-bit'}</span>
+                <div className={`flex items-center justify-between py-2 border-b ${isDark ? 'border-slate-800/60' : 'border-slate-100'}`}>
+                  <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>سیستم‌عامل:</span>
+                  <span className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{game.systemRequirements?.minimum?.os || 'Windows 10 64-bit'}</span>
                 </div>
-                <div className="flex items-center justify-between py-2 border-b border-gray-800/60">
-                  <span className="text-gray-400">پردازنده (CPU):</span>
-                  <span className="font-bold text-white text-left">{game.systemRequirements?.minimum?.cpu || 'Core i5-8400 / Ryzen 5 2600'}</span>
+                <div className={`flex items-center justify-between py-2 border-b ${isDark ? 'border-slate-800/60' : 'border-slate-100'}`}>
+                  <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>پردازنده (CPU):</span>
+                  <span className={`font-bold text-left ${isDark ? 'text-white' : 'text-slate-900'}`}>{game.systemRequirements?.minimum?.cpu || 'Core i5-8400 / Ryzen 5 2600'}</span>
                 </div>
-                <div className="flex items-center justify-between py-2 border-b border-gray-800/60">
-                  <span className="text-gray-400">حافظه رم:</span>
-                  <span className="font-bold text-white">{game.systemRequirements?.minimum?.ram || '8 GB RAM'}</span>
+                <div className={`flex items-center justify-between py-2 border-b ${isDark ? 'border-slate-800/60' : 'border-slate-100'}`}>
+                  <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>حافظه رم (RAM):</span>
+                  <span className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    {formatRam(game.systemRequirements?.minimum?.ram || '8 GB')}
+                  </span>
                 </div>
-                <div className="flex items-center justify-between py-2 border-b border-gray-800/60">
-                  <span className="text-gray-400">کارت گرافیک (GPU):</span>
-                  <span className="font-bold text-white text-left">{game.systemRequirements?.minimum?.gpu || 'GTX 1060 6GB / RX 580'}</span>
+                <div className={`flex items-center justify-between py-2 border-b ${isDark ? 'border-slate-800/60' : 'border-slate-100'}`}>
+                  <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>کارت گرافیک (GPU):</span>
+                  <span className={`font-bold text-left ${isDark ? 'text-white' : 'text-slate-900'}`}>{game.systemRequirements?.minimum?.gpu || 'GTX 1060 6GB / RX 580'}</span>
                 </div>
                 <div className="flex items-center justify-between py-2">
-                  <span className="text-gray-400">فضای ذخیره‌سازی:</span>
-                  <span className="font-bold text-white">{game.systemRequirements?.minimum?.storage || '50 GB SSD'}</span>
+                  <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>فضای ذخیره‌سازی:</span>
+                  <span className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{game.systemRequirements?.minimum?.storage || '50 GB SSD'}</span>
                 </div>
               </div>
             </div>
 
             {/* سیستم پیشنهادی */}
-            <div className="bg-gray-900/40 border border-green-500/20 rounded-3xl p-6 sm:p-8">
-              <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
-                <h3 className="text-base sm:text-lg font-black text-green-400 flex items-center gap-2">
+            <div className={`border rounded-3xl p-6 sm:p-8 transition-colors ${
+              isDark ? 'bg-slate-900/40 border-green-500/20' : 'bg-white/95 border-slate-200 shadow-sm'
+            }`}>
+              <div className={`flex items-center justify-between mb-6 pb-4 border-b ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
+                <h3 className="text-base sm:text-lg font-black text-emerald-600 dark:text-green-400 flex items-center gap-2">
                   <Cpu className="w-5 h-5" />
                   سیستم پیشنهادی
                 </h3>
-                <span className="text-xs text-green-400 bg-green-500/10 px-2.5 py-1 rounded-lg border border-green-500/20 font-bold">
+                <span className="text-xs text-emerald-600 dark:text-green-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20 font-bold">
                   Recommended Specs
                 </span>
               </div>
 
               <div className="space-y-4 text-xs sm:text-sm">
-                <div className="flex items-center justify-between py-2 border-b border-gray-800/60">
-                  <span className="text-gray-400">سیستم‌عامل:</span>
-                  <span className="font-bold text-white">{game.systemRequirements?.recommended?.os || 'Windows 11 64-bit'}</span>
+                <div className={`flex items-center justify-between py-2 border-b ${isDark ? 'border-slate-800/60' : 'border-slate-100'}`}>
+                  <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>سیستم‌عامل:</span>
+                  <span className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{game.systemRequirements?.recommended?.os || 'Windows 11 64-bit'}</span>
                 </div>
-                <div className="flex items-center justify-between py-2 border-b border-gray-800/60">
-                  <span className="text-gray-400">پردازنده (CPU):</span>
-                  <span className="font-bold text-white text-left">{game.systemRequirements?.recommended?.cpu || 'Core i7-12700 / Ryzen 7 7800X3D'}</span>
+                <div className={`flex items-center justify-between py-2 border-b ${isDark ? 'border-slate-800/60' : 'border-slate-100'}`}>
+                  <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>پردازنده (CPU):</span>
+                  <span className={`font-bold text-left ${isDark ? 'text-white' : 'text-slate-900'}`}>{game.systemRequirements?.recommended?.cpu || 'Core i7-12700 / Ryzen 7 7800X3D'}</span>
                 </div>
-                <div className="flex items-center justify-between py-2 border-b border-gray-800/60">
-                  <span className="text-gray-400">حافظه رم:</span>
-                  <span className="font-bold text-white">{game.systemRequirements?.recommended?.ram || '16 GB RAM'}</span>
+                <div className={`flex items-center justify-between py-2 border-b ${isDark ? 'border-slate-800/60' : 'border-slate-100'}`}>
+                  <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>حافظه رم (RAM):</span>
+                  <span className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    {formatRam(game.systemRequirements?.recommended?.ram || '16 GB')}
+                  </span>
                 </div>
-                <div className="flex items-center justify-between py-2 border-b border-gray-800/60">
-                  <span className="text-gray-400">کارت گرافیک (GPU):</span>
-                  <span className="font-bold text-white text-left">{game.systemRequirements?.recommended?.gpu || 'RTX 3070 8GB / RX 6800 XT'}</span>
+                <div className={`flex items-center justify-between py-2 border-b ${isDark ? 'border-slate-800/60' : 'border-slate-100'}`}>
+                  <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>کارت گرافیک (GPU):</span>
+                  <span className={`font-bold text-left ${isDark ? 'text-white' : 'text-slate-900'}`}>{game.systemRequirements?.recommended?.gpu || 'RTX 3070 8GB / RX 6800 XT'}</span>
                 </div>
                 <div className="flex items-center justify-between py-2">
-                  <span className="text-gray-400">فضای ذخیره‌سازی:</span>
-                  <span className="font-bold text-white">{game.systemRequirements?.recommended?.storage || '70 GB NVMe SSD'}</span>
+                  <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>فضای ذخیره‌سازی:</span>
+                  <span className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{game.systemRequirements?.recommended?.storage || '70 GB NVMe SSD'}</span>
                 </div>
               </div>
             </div>
@@ -963,13 +1094,15 @@ export default function GameDetailPage() {
 
         {/* محتوای تب ۳: تریلر و ویدیو */}
         {activeTab === 'trailer' && game.trailer && (
-          <div className="bg-gray-900/40 border border-gray-800 rounded-3xl p-6 sm:p-8 animate-fade-in">
-            <h3 className="text-base sm:text-xl font-black text-white mb-6 flex items-center gap-2">
-              <Film className="w-5 h-5 text-green-400" />
+          <div className={`border rounded-3xl p-6 sm:p-8 animate-fade-in ${
+            isDark ? 'bg-slate-900/40 border-slate-800' : 'bg-white/95 border-slate-200 shadow-sm'
+          }`}>
+            <h3 className={`text-base sm:text-xl font-black mb-6 flex items-center gap-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <Film className="w-5 h-5 text-emerald-500" />
               تریلر و ویدیو گیم‌پلی رسمی
             </h3>
 
-            <div className="relative aspect-[16/9] rounded-2xl overflow-hidden bg-black border border-gray-800 shadow-[0_0_30px_rgba(0,0,0,0.8)]">
+            <div className="relative aspect-[16/9] rounded-2xl overflow-hidden bg-black border border-slate-800 shadow-[0_0_30px_rgba(0,0,0,0.8)]">
               {game.trailer.includes('aparat.com') || game.trailer.includes('youtube.com') || game.trailer.includes('youtu.be') ? (
                 <iframe
                   src={game.trailer.replace('watch?v=', 'embed/')}
@@ -989,54 +1122,62 @@ export default function GameDetailPage() {
         {activeTab === 'comments' && (
           <div className="space-y-8 animate-fade-in">
             {/* باکس قوانین ثبت دیدگاه و تایید ادمین */}
-            <div className="bg-gradient-to-r from-green-500/10 via-gray-900/40 to-emerald-500/10 backdrop-blur-xl border border-green-500/20 rounded-3xl p-6 sm:p-7 shadow-[0_0_40px_rgba(74,222,128,0.06)]">
-              <div className="flex items-center gap-2.5 text-green-400 font-black text-sm sm:text-base mb-3">
+            <div className={`backdrop-blur-xl border rounded-3xl p-6 sm:p-7 transition-colors ${
+              isDark 
+                ? 'bg-gradient-to-r from-green-500/10 via-slate-900/40 to-emerald-500/10 border-green-500/20' 
+                : 'bg-emerald-50/80 border-emerald-200'
+            }`}>
+              <div className="flex items-center gap-2.5 text-emerald-600 dark:text-green-400 font-black text-sm sm:text-base mb-3">
                 <ShieldCheck className="w-5 h-5" />
                 <span>قوانین و ضوابط ثبت دیدگاه در گیم‌هاب</span>
               </div>
-              <ul className="space-y-2 text-xs sm:text-sm text-gray-300 leading-relaxed list-disc list-inside">
+              <ul className={`space-y-2 text-xs sm:text-sm leading-relaxed list-disc list-inside ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                 <li>
-                  <strong className="text-white">بررسی توسط ادمین:</strong> تمام دیدگاه‌ها پیش از انتشار توسط تیم مدیریت بررسی و تایید می‌شوند.
+                  <strong className={isDark ? 'text-white' : 'text-slate-900'}>بررسی توسط ادمین:</strong> تمام دیدگاه‌ها پیش از انتشار توسط تیم مدیریت بررسی و تایید می‌شوند.
                 </li>
                 <li>
-                  <strong className="text-white">اسپویل داستانی:</strong> لطفاً از لو دادن بخش‌های حساس و پایان داستان بازی بدون هشدار خودداری کنید.
+                  <strong className={isDark ? 'text-white' : 'text-slate-900'}>اسپویل داستانی:</strong> لطفاً از لو دادن بخش‌های حساس و پایان داستان بازی بدون هشدار خودداری کنید.
                 </li>
                 <li>
-                  <strong className="text-white">احترام و ادب:</strong> هرگونه توهین، بحث‌های نامرتبط یا تبلیغات تایید نخواهند شد.
+                  <strong className={isDark ? 'text-white' : 'text-slate-900'}>احترام و ادب:</strong> هرگونه توهین، بحث‌های نامرتبط یا تبلیغات تایید نخواهند شد.
                 </li>
                 <li>
-                  <strong className="text-white">تجربه شخصی:</strong> امتیاز و نقد خود را بر اساس تجربه واقعی از اجرای بازی و گرافیک آن ثبت نمایید.
+                  <strong className={isDark ? 'text-white' : 'text-slate-900'}>تجربه شخصی:</strong> امتیاز و نقد خود را بر اساس تجربه واقعی از اجرای بازی و گرافیک آن ثبت نمایید.
                 </li>
               </ul>
             </div>
 
             {/* فرم ثبت نظر / پاسخ */}
-            <div id="comment-form-section" className="bg-gray-900/40 border border-gray-800 rounded-3xl p-6 sm:p-8">
+            <div id="comment-form-section" className={`border rounded-3xl p-6 sm:p-8 transition-colors ${
+              isDark ? 'bg-slate-900/40 border-slate-800' : 'bg-white/95 border-slate-200 shadow-sm'
+            }`}>
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5 text-green-400" />
+                <h3 className={`text-base sm:text-lg font-black flex items-center gap-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  <MessageSquare className="w-5 h-5 text-emerald-500" />
                   {replyToComment ? (
-                    <span>ارسال پاسخ به دیدگاه <strong className="text-green-400">{replyToComment.userName}</strong></span>
+                    <span>ارسال پاسخ به دیدگاه <strong className="text-emerald-600 dark:text-green-400">{replyToComment.user?.name || replyToComment.creator?.name || 'کاربر'}</strong></span>
                   ) : (
                     <span>ثبت نظر و امتیاز شما به این بازی</span>
                   )}
                 </h3>
-                <span className="text-[11px] px-2.5 py-0.5 bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 rounded-lg font-bold">
+                <span className="text-[11px] px-2.5 py-0.5 bg-amber-500/10 text-amber-600 dark:text-yellow-400 border border-amber-500/20 rounded-lg font-bold">
                   نیازمند تایید مدیر
                 </span>
               </div>
 
               {/* باکس وضعیت پاسخ دادن */}
               {replyToComment && (
-                <div className="flex items-center justify-between p-3 bg-green-500/10 border border-green-500/30 rounded-2xl mb-4 text-xs">
-                  <div className="flex items-center gap-2 text-gray-300">
-                    <CornerDownLeft className="w-4 h-4 text-green-400 shrink-0" />
-                    <span>در حال پاسخ به: <strong>{replyToComment.userName}</strong> «{replyToComment.text}...»</span>
+                <div className={`flex items-center justify-between p-3 rounded-2xl mb-4 text-xs border ${
+                  isDark ? 'bg-green-500/10 border-green-500/30 text-slate-300' : 'bg-emerald-50 border-emerald-200 text-slate-700'
+                }`}>
+                  <div className="flex items-center gap-2">
+                    <CornerDownLeft className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>در حال پاسخ به: <strong>{replyToComment.user?.name || replyToComment.creator?.name || 'کاربر'}</strong></span>
                   </div>
                   <button
                     type="button"
                     onClick={handleCancelReply}
-                    className="text-red-400 hover:text-red-300 font-bold flex items-center gap-1 cursor-pointer"
+                    className="text-rose-500 hover:text-rose-600 font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                     <span>لغو پاسخ</span>
@@ -1044,14 +1185,14 @@ export default function GameDetailPage() {
                 </div>
               )}
 
-              <p className="text-gray-400 text-xs mb-6">
+              <p className={`text-xs mb-6 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                 تجربه شخصی خود را با سایر بازیکنان به اشتراک بگذارید. نظر شما پس از تایید ادمین نمایش داده می‌شود.
               </p>
 
               <form onSubmit={handleAddReview} className="space-y-4">
                 {!replyToComment && (
                   <div>
-                    <label className="block text-xs font-bold text-gray-300 mb-2">امتیاز شما به بازی (از ۱۰):</label>
+                    <label className={`block text-xs font-bold mb-2 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>امتیاز شما به بازی (از ۱۰):</label>
                     <div className="flex items-center gap-1 sm:gap-2">
                       {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((star) => (
                         <button
@@ -1061,13 +1202,13 @@ export default function GameDetailPage() {
                           onMouseEnter={() => setHoverRating(star)}
                           onMouseLeave={() => setHoverRating(0)}
                           className={`p-1 transition-all cursor-pointer ${
-                            star <= (hoverRating || userRating) ? 'text-yellow-400 scale-110' : 'text-gray-700'
+                            star <= (hoverRating || userRating) ? 'text-amber-500 scale-110' : (isDark ? 'text-slate-700' : 'text-slate-300')
                           }`}
                         >
                           <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
                         </button>
                       ))}
-                      <span className="text-xs font-bold text-yellow-400 font-mono mr-2">
+                      <span className="text-xs font-bold text-amber-500 font-mono mr-2">
                         {hoverRating || userRating} / ۱۰
                       </span>
                     </div>
@@ -1082,10 +1223,12 @@ export default function GameDetailPage() {
                     onChange={(e) => setNewComment(e.target.value)}
                     placeholder={
                       replyToComment
-                        ? `پاسخ خود به ${replyToComment.userName} را بنویسید...`
+                        ? 'پاسخ خود را بنویسید...'
                         : 'نظرتان درباره داستان، گیم‌پلی، گرافیک و نقاط مثبت/منفی بازی بنویسید...'
                     }
-                    className="w-full bg-gray-950 text-white p-4 rounded-2xl border border-gray-800 text-xs sm:text-sm focus:border-green-500 focus:outline-none resize-none"
+                    className={`w-full p-4 rounded-2xl border text-xs sm:text-sm focus:border-emerald-500 focus:outline-none resize-none ${
+                      isDark ? 'bg-slate-950 text-white border-slate-800 placeholder-slate-500' : 'bg-slate-50 text-slate-900 border-slate-200 placeholder-slate-400'
+                    }`}
                   ></textarea>
                 </div>
 
@@ -1101,15 +1244,15 @@ export default function GameDetailPage() {
                     <div
                       className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-all ${
                         isSpoiler
-                          ? 'bg-red-500 border-red-400 text-white shadow-[0_0_10px_rgba(239,68,68,0.4)]'
-                          : 'border-gray-700 bg-gray-950'
+                          ? 'bg-rose-500 border-rose-400 text-white shadow-[0_0_10px_rgba(239,68,68,0.4)]'
+                          : isDark ? 'border-slate-700 bg-slate-950' : 'border-slate-300 bg-white'
                       }`}
                     >
                       {isSpoiler && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                     </div>
                     <div className="flex items-center gap-1.5 text-xs font-bold">
-                      <AlertTriangle className={`w-4 h-4 ${isSpoiler ? 'text-red-400' : 'text-gray-500'}`} />
-                      <span className={isSpoiler ? 'text-red-400' : 'text-gray-400'}>
+                      <AlertTriangle className={`w-4 h-4 ${isSpoiler ? 'text-rose-500' : (isDark ? 'text-slate-500' : 'text-slate-400')}`} />
+                      <span className={isSpoiler ? 'text-rose-500' : (isDark ? 'text-slate-400' : 'text-slate-600')}>
                         این دیدگاه حاوی اسپویل داستانی است (پنهان‌سازی متن برای دیگران)
                       </span>
                     </div>
@@ -1120,7 +1263,9 @@ export default function GameDetailPage() {
                       <button
                         type="button"
                         onClick={handleCancelReply}
-                        className="px-4 py-3 bg-gray-900 hover:bg-gray-800 text-gray-400 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                        className={`px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                          isDark ? 'bg-slate-900 hover:bg-slate-800 text-slate-400 border-slate-800' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-200'
+                        }`}
                       >
                         لغو
                       </button>
@@ -1129,7 +1274,7 @@ export default function GameDetailPage() {
                     <button
                       type="submit"
                       disabled={isSubmittingComment}
-                      className="flex items-center gap-2 px-6 py-3 bg-green-500 hover:bg-green-400 text-black font-black rounded-xl text-xs sm:text-sm transition-all cursor-pointer shadow-[0_0_20px_rgba(74,222,128,0.2)] disabled:opacity-60"
+                      className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-black font-black rounded-xl text-xs sm:text-sm transition-all cursor-pointer shadow-[0_0_20px_rgba(74,222,128,0.2)] disabled:opacity-60"
                     >
                       {isSubmittingComment ? (
                         <>
@@ -1150,9 +1295,9 @@ export default function GameDetailPage() {
 
             {/* لیست نظرات ثبت شده با قابلیت پاسخ‌های تو در تو نامحدود */}
             <div className="space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-gray-800">
-                <span className="text-sm font-bold text-white">نظرات و گفتگوهای کاربران</span>
-                <span className="text-xs text-gray-500 font-mono font-bold">{reviewsList.length} دیدگاه اصلی</span>
+              <div className={`flex items-center justify-between pb-2 border-b ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
+                <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>نظرات و گفتگوهای کاربران</span>
+                <span className={`text-xs font-mono font-bold ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{reviewsList.length} دیدگاه اصلی</span>
               </div>
 
               {reviewsList.map((review, idx) => (
@@ -1163,11 +1308,14 @@ export default function GameDetailPage() {
                   onReply={handleStartReply}
                   revealedSpoilers={revealedSpoilers}
                   toggleSpoilerReveal={toggleSpoilerReveal}
+                  isDark={isDark}
                 />
               ))}
 
               {reviewsList.length === 0 && (
-                <div className="bg-gray-900/20 border border-gray-800 rounded-2xl p-8 text-center text-gray-500 text-xs">
+                <div className={`border rounded-2xl p-8 text-center text-xs ${
+                  isDark ? 'bg-slate-900/20 border-slate-800 text-slate-500' : 'bg-slate-50 border-slate-200 text-slate-500'
+                }`}>
                   هنوز نظری برای این بازی تایید و منتشر نشده است. شما اولین نفری باشید که نظر خود را ثبت می‌کنید!
                 </div>
               )}

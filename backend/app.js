@@ -8,8 +8,12 @@ const path = require("path");
 const catalogRouter = require("./routes/V1/catalog");
 const gameRequestRouter = require("./routes/V1/game-request");
 const commentRouter = require("./routes/V1/comment");
+const analyticsRouter = require("./routes/V1/analytics");
+const httpLogger = require("./middlewares/httpLogger");
 
 const app = express();
+
+app.use(httpLogger);
 
 app.use(
   "/games/covers",
@@ -39,5 +43,6 @@ app.use("/v1/categories", categoryRouter);
 app.use("/v1/catalog", catalogRouter);
 app.use("/v1/game-requests", gameRequestRouter);
 app.use("/v1/comments", commentRouter);
+app.use("/v1/analytics", analyticsRouter);
 
 module.exports = app;

@@ -403,3 +403,38 @@ exports.update = async (req, res) => {
     return res.status(500).json({ message: err.message || "Server error" });
   }
 };
+
+exports.getStats = async (req, res) => {
+  try {
+    const VisitLog = require("../../models/visit-log");
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+
+    const [gamesCount, commentsCount, usersCount, allGames, monthlyVisits, totalVisits] = await Promise.all([
+      gameModel.countDocuments(),
+      commentModel.countDocuments({ isAccepted: 1 }),
+      userModel.countDocuments(),
+      gameModel.find().select("ratingAverage siteScore").lean(),
+      VisitLog.countDocuments({ createdAt: { $gte: thirtyDaysAgo } }).catch(() => 0),
+      VisitLog.countDocuments().catch(() => 0),
+    ]);
+
+    // محاسبه میانگین امتیاز رضایت
+    let averageScore = 9.2;
+    if (allGames.length > 0) {
+      const total = allGames.reduce((acc, g) => acc + (Number(g.siteScore) || Number(g.ratingAverage) || 8.5), 0);
+      averageScore = Number((total / allGames.length).toFixed(1));
+    }
+
+    return res.status(200).json({
+      gamesCount,
+      commentsCount,
+      usersCount,
+      averageScore,
+      monthlyVisits,
+      totalVisits,
+    });
+  } catch (err) {
+    console.error("Error in catalog getStats:", err);
+    return res.status(500).json({ message: "Server error" });
+  }
+};

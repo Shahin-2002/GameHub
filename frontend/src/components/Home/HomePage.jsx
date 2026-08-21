@@ -7,45 +7,50 @@ import StatsSection from "./StatsSection";
 import FeaturedGames from "./FeaturedGames";
 import GamesListSection from "./GamesListSection";
 import CommunityCta from "./CommunityCta";
-import { GAMES } from "./homeData";
 
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState("popular");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("همه");
   const [backendGames, setBackendGames] = useState([]);
+  const [siteStats, setSiteStats] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/v1";
 
-  // بارگذاری بازی‌های ذخیره شده در دیتابیس
+  // بارگذاری بازی‌ها و آمار زنده دیتابیس
   useEffect(() => {
-    async function loadCatalog() {
+    async function loadCatalogAndStats() {
+      setIsLoading(true);
       try {
-        const res = await fetch(`${API_URL}/catalog`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
+        const [gamesRes, statsRes] = await Promise.all([
+          fetch(`${API_URL}/catalog`),
+          fetch(`${API_URL}/catalog/stats`),
+        ]);
+
+        if (gamesRes.ok) {
+          const data = await gamesRes.json();
+          if (Array.isArray(data)) {
             setBackendGames(data);
           }
         }
+
+        if (statsRes.ok) {
+          const statsData = await statsRes.json();
+          setSiteStats(statsData);
+        }
       } catch {
         // ادامه
+      } finally {
+        setIsLoading(false);
       }
     }
 
-    loadCatalog();
+    loadCatalogAndStats();
   }, [API_URL]);
 
-  // ترکیب بازی‌های بک‌اند با دیتا
-  const allGames = useMemo(() => {
-    if (backendGames.length > 0) {
-      return backendGames;
-    }
-    return GAMES;
-  }, [backendGames]);
-
   const filteredGames = useMemo(() => {
-    return allGames
+    return backendGames
       .filter((game) => {
         const title = game.title || "";
         const genres = Array.isArray(game.genres)
@@ -71,7 +76,7 @@ export default function HomePage() {
         }
         return 0;
       });
-  }, [allGames, searchQuery, selectedCategory, activeTab]);
+  }, [backendGames, searchQuery, selectedCategory, activeTab]);
 
   const handleResetFilters = () => {
     setSearchQuery("");
@@ -80,7 +85,7 @@ export default function HomePage() {
 
   return (
     <div
-      className="min-h-screen bg-black text-white selection:bg-green-500 selection:text-black"
+      className="min-h-screen bg-transparent text-slate-100 selection:bg-green-500 selection:text-black relative"
       dir="rtl"
     >
       <BackgroundGlow />
@@ -93,15 +98,16 @@ export default function HomePage() {
           setSelectedCategory={setSelectedCategory}
         />
 
-        <StatsSection />
+        <StatsSection stats={siteStats} />
 
-        <FeaturedGames games={backendGames} />
+        <FeaturedGames games={backendGames} isLoading={isLoading} />
 
         <GamesListSection
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           filteredGames={filteredGames}
           onResetFilters={handleResetFilters}
+          isLoading={isLoading}
         />
 
         <CommunityCta />

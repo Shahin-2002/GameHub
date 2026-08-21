@@ -186,17 +186,18 @@ export default function ForgotPasswordForm() {
 
   return (
     <div
-      className="min-h-screen w-full flex items-center justify-center bg-black px-3 sm:px-4 pt-28 sm:pt-32 pb-10 sm:pb-16 relative overflow-x-hidden"
+      className="min-h-screen w-full flex items-center justify-center bg-transparent px-3 sm:px-4 pt-28 sm:pt-32 pb-10 sm:pb-16 relative overflow-x-hidden"
       dir="rtl"
     >
       {/* دکوراسیون پس‌زمینه نئونی */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-10 sm:top-20 right-10 sm:right-20 w-64 sm:w-96 h-64 sm:h-96 bg-green-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute inset-0 bg-cyber-grid [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-70"></div>
+        <div className="absolute top-10 sm:top-20 right-10 sm:right-20 w-64 sm:w-96 h-64 sm:h-96 bg-green-500/15 rounded-full blur-3xl animate-pulse"></div>
         <div
-          className="absolute bottom-10 sm:bottom-20 left-10 sm:left-20 w-60 sm:w-80 h-60 sm:h-80 bg-emerald-500/10 rounded-full blur-3xl animate-pulse"
+          className="absolute bottom-10 sm:bottom-20 left-10 sm:left-20 w-60 sm:w-80 h-60 sm:h-80 bg-blue-600/10 rounded-full blur-3xl animate-pulse"
           style={{ animationDelay: '1s' }}
         ></div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] sm:w-[600px] h-[350px] sm:h-[600px] bg-green-500/5 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] sm:w-[600px] h-[350px] sm:h-[600px] bg-green-500/10 rounded-full blur-3xl"></div>
       </div>
 
       <div className="relative z-10 w-full max-w-[420px] sm:max-w-md my-auto">
@@ -209,7 +210,7 @@ export default function ForgotPasswordForm() {
           <span className="text-3xl sm:text-4xl font-black text-white">گیم‌هاب</span>
         </div>
 
-        <div className="bg-black/70 backdrop-blur-xl border border-green-500/20 rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(74,222,128,0.15)] p-5 sm:p-8 flex flex-col gap-4 sm:gap-5">
+        <div className="bg-slate-900/80 backdrop-blur-2xl border border-slate-800 hover:border-green-500/40 rounded-2xl sm:rounded-3xl shadow-[0_0_60px_rgba(0,0,0,0.6)] p-5 sm:p-8 flex flex-col gap-4 sm:gap-5 transition-all">
           {/* هدر */}
           <div className="text-center mb-1">
             <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white mb-1.5">

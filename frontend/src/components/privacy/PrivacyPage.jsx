@@ -68,12 +68,13 @@ export default function PrivacyPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-black text-white px-4 sm:px-6 lg:px-8 selection:bg-green-500 selection:text-black" dir="rtl">
+    <div className="min-h-screen bg-transparent text-slate-100 px-4 sm:px-6 lg:px-8 selection:bg-green-500 selection:text-black relative" dir="rtl">
       {/* دکوراسیون پس‌زمینه نئونی */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 right-4 sm:right-20 w-72 sm:w-96 h-72 sm:h-96 bg-green-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute inset-0 bg-cyber-grid [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-70"></div>
+        <div className="absolute top-20 right-4 sm:right-20 w-72 sm:w-96 h-72 sm:h-96 bg-green-500/15 rounded-full blur-3xl animate-pulse"></div>
         <div
-          className="absolute bottom-20 left-4 sm:left-20 w-64 sm:w-80 h-64 sm:h-80 bg-emerald-500/10 rounded-full blur-3xl animate-pulse"
+          className="absolute bottom-20 left-4 sm:left-20 w-64 sm:w-80 h-64 sm:h-80 bg-blue-600/10 rounded-full blur-3xl animate-pulse"
           style={{ animationDelay: '1s' }}
         ></div>
       </div>

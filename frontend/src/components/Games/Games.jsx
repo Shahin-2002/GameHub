@@ -169,22 +169,32 @@ export default function AllGamesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white selection:bg-green-500 selection:text-black" dir="rtl">
-      {/* دکوراسیون پس‌زمینه نئونی */}
+    <div className="min-h-screen bg-transparent text-slate-100 selection:bg-green-500 selection:text-black relative" dir="rtl">
+      {/* دکوراسیون پس‌زمینه نئونی و گرید با رنگ‌های گیمینگ (آبی، رز، سبز) */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-20 right-10 w-96 h-96 bg-green-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute inset-0 bg-cyber-grid [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-70"></div>
+        {/* هاله بالایی سبز زمردی */}
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-green-500/15 rounded-full blur-[120px]"></div>
+        {/* هاله آبی گیمینگی سمت راست */}
+        <div className="absolute top-32 -right-20 w-[500px] h-[500px] bg-blue-500/15 dark:bg-blue-600/15 rounded-full blur-[140px] animate-pulse"></div>
+        {/* هاله قرمز/زرشکی گیمینگی سمت چپ */}
         <div
-          className="absolute bottom-40 left-10 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl animate-pulse"
-          style={{ animationDelay: '1.5s' }}
+          className="absolute top-1/2 -left-20 w-[450px] h-[450px] bg-rose-500/15 dark:bg-red-600/15 rounded-full blur-[140px] animate-pulse"
+          style={{ animationDelay: '2s' }}
+        ></div>
+        {/* هاله نیلی ملایم پایین */}
+        <div
+          className="absolute bottom-20 right-1/4 w-[450px] h-[450px] bg-indigo-500/10 dark:bg-indigo-600/15 rounded-full blur-[130px] animate-pulse"
+          style={{ animationDelay: '3.5s' }}
         ></div>
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-20">
         {/* هدر صفحه */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-black mb-4 shadow-[0_0_15px_rgba(74,222,128,0.2)]">
-            <Gamepad2 className="w-4 h-4" />
-            <span>آرشیو و کاتالوگ جامع بازی‌های گیم‌هاب</span>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-blue-500/10 via-emerald-500/10 to-rose-500/10 border border-blue-500/25 dark:border-emerald-500/25 mb-4 shadow-[0_0_20px_rgba(59,130,246,0.15)] backdrop-blur-md">
+            <Gamepad2 className="w-4 h-4 text-blue-500 dark:text-emerald-400 animate-pulse" />
+            <span className="text-blue-600 dark:text-emerald-300 text-xs font-black">آرشیو و کاتالوگ جامع بازی‌های گیم‌هاب</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight mb-4">
             بانک اطلاعات و نقد تخصصی <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-500">بازی‌ها</span>
@@ -194,7 +204,7 @@ export default function AllGamesPage() {
           </p>
         </div>
 
-        {/* فیلترهای سبک با Swiper روان و اسکرول‌بار نئونی سبز */}
+        {/* فیلترهای سبک با Swiper روان و اسکرول‌بار نئونی */}
         <div className="relative mb-8">
           <Swiper
             modules={[FreeMode, Scrollbar, Mousewheel]}
@@ -217,7 +227,7 @@ export default function AllGamesPage() {
                     onClick={() => setSelectedGenre(genre.id)}
                     className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap border ${
                       isSelected
-                        ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-black border-transparent shadow-[0_0_20px_rgba(74,222,128,0.3)] scale-105'
+                        ? 'bg-gradient-to-r from-blue-600 via-emerald-500 to-green-500 text-white border-transparent shadow-[0_0_20px_rgba(59,130,246,0.35)] scale-105'
                         : 'bg-gray-900/60 text-gray-400 hover:text-white border-gray-800 hover:border-gray-700'
                     }`}
                   >
@@ -231,22 +241,22 @@ export default function AllGamesPage() {
         </div>
 
         {/* نوار جستجو و فیلترهای پیشرفته */}
-        <div className="bg-gray-900/60 backdrop-blur-xl border border-gray-800 rounded-3xl p-4 sm:p-6 mb-10 shadow-[0_0_30px_rgba(0,0,0,0.5)]">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-center">
+        <div className="w-full max-w-full overflow-hidden bg-gray-900/60 backdrop-blur-xl border border-gray-800 rounded-3xl p-3.5 sm:p-6 mb-10 shadow-[0_0_30px_rgba(0,0,0,0.5)]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4 items-center">
             {/* سرچ باکس */}
-            <div className="lg:col-span-4 relative">
-              <Search className="w-4 h-4 text-gray-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+            <div className="w-full lg:col-span-4 relative">
+              <Search className="w-4 h-4 text-gray-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 placeholder="جستجوی عنوان بازی، استودیو یا سبک..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-gray-950 text-white pr-10 pl-4 py-3 rounded-2xl border border-gray-800 text-xs sm:text-sm focus:border-green-500 focus:outline-none transition-all"
+                className="w-full max-w-full bg-gray-950 text-white pr-10 pl-9 py-3 rounded-2xl border border-gray-800 text-xs sm:text-sm focus:border-blue-500 dark:focus:border-green-500 focus:outline-none transition-all"
               />
               {searchTerm && (
                 <button
                   onClick={() => setSearchTerm('')}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -254,14 +264,14 @@ export default function AllGamesPage() {
             </div>
 
             {/* انتخاب پلتفرم */}
-            <div className="lg:col-span-3">
+            <div className="w-full lg:col-span-3">
               <select
                 value={selectedPlatform}
                 onChange={(e) => setSelectedPlatform(e.target.value)}
-                className="w-full bg-gray-950 text-white p-3 rounded-2xl border border-gray-800 text-xs sm:text-sm focus:border-green-500 focus:outline-none cursor-pointer"
+                className="w-full max-w-full bg-gray-950 text-white p-3 rounded-2xl border border-gray-800 text-xs sm:text-sm focus:border-blue-500 dark:focus:border-green-500 focus:outline-none cursor-pointer truncate"
               >
                 {PLATFORMS.map((p) => (
-                  <option key={p.id} value={p.id}>
+                  <option key={p.id} value={p.id} className="bg-slate-900 text-white">
                     {p.name}
                   </option>
                 ))}
@@ -269,14 +279,14 @@ export default function AllGamesPage() {
             </div>
 
             {/* مرتب‌سازی */}
-            <div className="lg:col-span-3">
+            <div className="w-full lg:col-span-3">
               <select
                 value={selectedSort}
                 onChange={(e) => setSelectedSort(e.target.value)}
-                className="w-full bg-gray-950 text-white p-3 rounded-2xl border border-gray-800 text-xs sm:text-sm focus:border-green-500 focus:outline-none cursor-pointer"
+                className="w-full max-w-full bg-gray-950 text-white p-3 rounded-2xl border border-gray-800 text-xs sm:text-sm focus:border-blue-500 dark:focus:border-green-500 focus:outline-none cursor-pointer truncate"
               >
                 {SORT_OPTIONS.map((s) => (
-                  <option key={s.id} value={s.id}>
+                  <option key={s.id} value={s.id} className="bg-slate-900 text-white">
                     مرتب‌سازی: {s.name}
                   </option>
                 ))}
@@ -284,25 +294,25 @@ export default function AllGamesPage() {
             </div>
 
             {/* حالت نمایش (گرید / لیست) + فیلتر شاهکار */}
-            <div className="lg:col-span-2 flex items-center justify-between gap-2">
+            <div className="w-full lg:col-span-2 flex items-center justify-between gap-2">
               <button
                 onClick={() => setOnlyMasterpieces(!onlyMasterpieces)}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl text-xs font-bold transition-all cursor-pointer border ${
+                className={`flex-1 flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl text-xs font-bold transition-all cursor-pointer border truncate ${
                   onlyMasterpieces
-                    ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/40 shadow-[0_0_15px_rgba(234,179,8,0.2)]'
+                    ? 'bg-rose-500/15 text-rose-500 border-rose-500/40 shadow-[0_0_15px_rgba(244,63,94,0.25)]'
                     : 'bg-gray-950 text-gray-400 border-gray-800 hover:text-white'
                 }`}
                 title="نمایش فقط بازی‌های نمره ۹ به بالا"
               >
-                <Star className="w-3.5 h-3.5" />
-                <span>شاهکارها</span>
+                <Star className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">شاهکارها</span>
               </button>
 
-              <div className="flex items-center bg-gray-950 p-1 rounded-2xl border border-gray-800">
+              <div className="flex items-center bg-gray-950 p-1 rounded-2xl border border-gray-800 shrink-0">
                 <button
                   onClick={() => setViewMode('grid')}
                   className={`p-2 rounded-xl transition-all cursor-pointer ${
-                    viewMode === 'grid' ? 'bg-green-500 text-black' : 'text-gray-400 hover:text-white'
+                    viewMode === 'grid' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'
                   }`}
                   title="نمایش شبکه‌ای"
                 >
@@ -311,7 +321,7 @@ export default function AllGamesPage() {
                 <button
                   onClick={() => setViewMode('list')}
                   className={`p-2 rounded-xl transition-all cursor-pointer ${
-                    viewMode === 'list' ? 'bg-green-500 text-black' : 'text-gray-400 hover:text-white'
+                    viewMode === 'list' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'
                   }`}
                   title="نمایش لیستی"
                 >
@@ -357,36 +367,46 @@ export default function AllGamesPage() {
               const genres = Array.isArray(game.genres) ? game.genres : [game.genres || 'عمومی'];
               const platforms = Array.isArray(game.platforms) ? game.platforms : [game.platforms || 'PC'];
               const score = Number(game.ratingAverage) || 8.5;
+              const isComingSoon = game.status === 'coming-soon';
 
-              return (
-                <Link
-                  key={gameId}
-                  href={`/games/${gameId}`}
-                  className="group bg-gray-900/40 backdrop-blur-sm border border-gray-800/80 hover:border-green-500/50 rounded-3xl overflow-hidden transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_15px_35px_rgba(74,222,128,0.15)] flex flex-col justify-between"
-                >
+              const CardContent = (
+                <div className={`group relative bg-gray-900/40 backdrop-blur-sm border rounded-3xl overflow-hidden transition-all duration-300 flex flex-col justify-between h-full ${
+                  isComingSoon
+                    ? 'border-yellow-500/30 opacity-90 cursor-not-allowed select-none'
+                    : 'border-gray-800/80 hover:border-green-500/50 hover:-translate-y-1.5 hover:shadow-[0_15px_35px_rgba(74,222,128,0.15)] cursor-pointer'
+                }`}>
                   <div>
-                    {/* تصویر کاور با بج نمره */}
+                    {/* تصویر کاور با بج نمره یا وضعیت */}
                     <div className="relative aspect-[16/10] overflow-hidden bg-gray-950">
                       <img
                         src={imageUrl}
                         alt={game.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className={`w-full h-full object-cover transition-transform duration-500 ${
+                          isComingSoon ? 'grayscale-[35%]' : 'group-hover:scale-105'
+                        }`}
                         onError={(e) => {
                           e.target.src = FALLBACK_IMAGE;
                         }}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-transparent to-transparent opacity-80"></div>
 
-                      {/* بج نمره */}
+                      {/* بج وضعیت به‌زودی یا نمره */}
                       <div className="absolute top-3 left-3">
-                        <div
-                          className={`flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black border backdrop-blur-md ${getScoreColor(
-                            score
-                          )}`}
-                        >
-                          <Star className="w-3 h-3 fill-current" />
-                          <span>{score}</span>
-                        </div>
+                        {isComingSoon ? (
+                          <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black border border-yellow-500/50 bg-yellow-500/20 text-yellow-300 backdrop-blur-md shadow-[0_0_15px_rgba(234,179,8,0.3)] animate-pulse">
+                            <Calendar className="w-3.5 h-3.5" />
+                            <span>به‌زودی</span>
+                          </div>
+                        ) : (
+                          <div
+                            className={`flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black border backdrop-blur-md ${getScoreColor(
+                              score
+                            )}`}
+                          >
+                            <Star className="w-3 h-3 fill-current" />
+                            <span>{score}</span>
+                          </div>
+                        )}
                       </div>
 
                       {/* بج ژانر اصلی */}
@@ -399,16 +419,24 @@ export default function AllGamesPage() {
 
                     {/* اطلاعات بازی */}
                     <div className="p-5">
-                      <h3 className="text-base font-bold text-white group-hover:text-green-400 transition-colors line-clamp-1 mb-2">
-                        {game.title}
-                      </h3>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <h3 className={`text-base font-bold transition-colors line-clamp-1 ${
+                          isComingSoon ? 'text-gray-200' : 'text-white group-hover:text-green-400'
+                        }`}>
+                          {game.title}
+                        </h3>
+                      </div>
 
                       {/* نمایش تمام ژانرهای این بازی */}
                       <div className="flex flex-wrap gap-1 mb-3">
                         {genres.map((genre, gIdx) => (
                           <span
                             key={gIdx}
-                            className="px-2 py-0.5 bg-green-500/10 border border-green-500/20 text-green-400 rounded-md text-[10px] font-bold"
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                              isComingSoon
+                                ? 'bg-yellow-500/10 border-yellow-500/20 text-yellow-400'
+                                : 'bg-green-500/10 border-green-500/20 text-green-400'
+                            }`}
                           >
                             {genre}
                           </span>
@@ -422,7 +450,7 @@ export default function AllGamesPage() {
                       {/* سازنده و تاریخ */}
                       <div className="flex items-center justify-between text-[11px] text-gray-500 pt-2 border-t border-gray-800/80">
                         <span>{game.developer || game.publisher || 'استودیو بازی‌سازی'}</span>
-                        <span>{game.releaseDate?.slice(0, 4) || '۲۰۲۴'}</span>
+                        <span>{game.releaseDate?.slice(0, 4) || (isComingSoon ? 'به‌زودی' : '۲۰۲۴')}</span>
                       </div>
                     </div>
                   </div>
@@ -437,11 +465,27 @@ export default function AllGamesPage() {
                       ))}
                     </div>
 
-                    <span className="text-xs font-bold text-green-400 group-hover:translate-x-[-3px] transition-transform flex items-center gap-1">
-                      <span>مشاهده نقد</span>
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                    </span>
+                    {isComingSoon ? (
+                      <span className="text-xs font-bold text-yellow-400/90 flex items-center gap-1">
+                        <span>غیرقابل دسترسی</span>
+                      </span>
+                    ) : (
+                      <span className="text-xs font-bold text-green-400 group-hover:translate-x-[-3px] transition-transform flex items-center gap-1">
+                        <span>مشاهده نقد</span>
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                      </span>
+                    )}
                   </div>
+                </div>
+              );
+
+              return isComingSoon ? (
+                <div key={gameId} title="این بازی هنوز منتشر نشده و به زودی به آرشیو اضافه خواهد شد">
+                  {CardContent}
+                </div>
+              ) : (
+                <Link key={gameId} href={`/games/${gameId}`}>
+                  {CardContent}
                 </Link>
               );
             })}
@@ -455,28 +499,49 @@ export default function AllGamesPage() {
               const genres = Array.isArray(game.genres) ? game.genres : [game.genres || 'عمومی'];
               const platforms = Array.isArray(game.platforms) ? game.platforms : [game.platforms || 'PC'];
               const score = Number(game.ratingAverage) || 8.5;
+              const isComingSoon = game.status === 'coming-soon';
 
-              return (
-                <Link
-                  key={gameId}
-                  href={`/games/${gameId}`}
-                  className="group bg-gray-900/40 backdrop-blur-sm border border-gray-800/80 hover:border-green-500/50 rounded-3xl p-4 sm:p-5 transition-all duration-300 hover:shadow-[0_10px_30px_rgba(74,222,128,0.1)] flex flex-col sm:flex-row items-center gap-5 justify-between"
-                >
+              const ListCardContent = (
+                <div className={`group bg-gray-900/40 backdrop-blur-sm border rounded-3xl p-4 sm:p-5 transition-all duration-300 flex flex-col sm:flex-row items-center gap-5 justify-between ${
+                  isComingSoon
+                    ? 'border-yellow-500/30 opacity-90 cursor-not-allowed select-none'
+                    : 'border-gray-800/80 hover:border-green-500/50 hover:shadow-[0_10px_30px_rgba(74,222,128,0.1)] cursor-pointer'
+                }`}>
                   <div className="flex items-center gap-4 w-full sm:w-auto">
-                    <div className="w-24 h-24 sm:w-32 sm:h-24 rounded-2xl overflow-hidden bg-gray-950 shrink-0 border border-gray-800">
+                    <div className="w-24 h-24 sm:w-32 sm:h-24 rounded-2xl overflow-hidden bg-gray-950 shrink-0 border border-gray-800 relative">
                       <img src={imageUrl} alt={game.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                      {isComingSoon && (
+                        <div className="absolute inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center">
+                          <span className="px-2 py-0.5 bg-yellow-500/20 text-yellow-300 border border-yellow-500/40 rounded-lg text-[10px] font-bold">
+                            به‌زودی
+                          </span>
+                        </div>
+                      )}
                     </div>
                     <div>
-                      <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-green-400 transition-colors mb-1.5">
-                        {game.title}
-                      </h3>
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <h3 className={`text-base sm:text-lg font-bold transition-colors ${
+                          isComingSoon ? 'text-gray-200' : 'text-white group-hover:text-green-400'
+                        }`}>
+                          {game.title}
+                        </h3>
+                        {isComingSoon && (
+                          <span className="px-2 py-0.5 bg-yellow-500/20 text-yellow-400 border border-yellow-500/40 rounded-lg text-[10px] font-bold">
+                            به‌زودی
+                          </span>
+                        )}
+                      </div>
 
                       {/* نمایش تمام ژانرها در حالت لیستی */}
                       <div className="flex flex-wrap gap-1 mb-2">
                         {genres.map((genre, gIdx) => (
                           <span
                             key={gIdx}
-                            className="px-2 py-0.5 bg-green-500/10 border border-green-500/20 text-green-400 rounded-md text-[10px] font-bold"
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                              isComingSoon
+                                ? 'bg-yellow-500/10 border-yellow-500/20 text-yellow-400'
+                                : 'bg-green-500/10 border-green-500/20 text-green-400'
+                            }`}
                           >
                             {genre}
                           </span>
@@ -502,10 +567,26 @@ export default function AllGamesPage() {
                       ))}
                     </div>
 
-                    <div className={`px-3 py-1.5 rounded-xl text-xs font-black border ${getScoreColor(score)}`}>
-                      ★ {score}
-                    </div>
+                    {isComingSoon ? (
+                      <div className="px-3 py-1.5 rounded-xl text-xs font-black border border-yellow-500/30 bg-yellow-500/10 text-yellow-400">
+                        به‌زودی
+                      </div>
+                    ) : (
+                      <div className={`px-3 py-1.5 rounded-xl text-xs font-black border ${getScoreColor(score)}`}>
+                        ★ {score}
+                      </div>
+                    )}
                   </div>
+                </div>
+              );
+
+              return isComingSoon ? (
+                <div key={gameId} title="این بازی هنوز منتشر نشده است">
+                  {ListCardContent}
+                </div>
+              ) : (
+                <Link key={gameId} href={`/games/${gameId}`}>
+                  {ListCardContent}
                 </Link>
               );
             })}

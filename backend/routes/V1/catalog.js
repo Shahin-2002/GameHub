@@ -24,6 +24,8 @@ router
     catalogController.create
   );
 
+router.get("/stats", catalogController.getStats);
+
 router
   .route("/:id")
   .get(catalogController.getOne)

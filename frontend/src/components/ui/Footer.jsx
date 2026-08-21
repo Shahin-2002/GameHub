@@ -31,10 +31,10 @@ export default function Footer() {
       { name: 'بازی‌های کرک شده', href: '/cracked-games' },
     ],
     content: [
-      { name: 'مقاله‌ها و نقدها', href: '/articles' },
-      { name: 'اخبار و تریلرها', href: '/articles' },
-      { name: 'راهنمای قدم‌به‌قدم', href: '/articles' },
-      { name: 'نقد کاربران', href: '/games' },
+      { name: 'داستان و تحلیل بازی‌ها', href: '/articles' },
+      { name: 'روایت و لور (Lore) کامل', href: '/articles' },
+      { name: 'معرفی و نقد تخصصی', href: '/games' },
+      { name: 'نقد و دیدگاه کاربران', href: '/games' },
     ],
     support: [
       { name: 'سوالات متداول (FAQ)', href: '/faq' },
@@ -69,17 +69,17 @@ export default function Footer() {
 
   return (
     <footer
-      className="relative bg-black text-white border-t border-gray-800/80 selection:bg-green-500 selection:text-black overflow-hidden"
+      className="relative bg-slate-950/90 text-white border-t border-slate-800/80 selection:bg-green-500 selection:text-black overflow-hidden backdrop-blur-xl"
       dir="rtl"
     >
       {/* دکوراسیون پس‌زمینه نئونی */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-green-500/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-emerald-500/5 rounded-full blur-3xl"></div>
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-green-500/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl"></div>
       </div>
 
       {/* بخش ویژگی‌های کلیدی بالای فوتر */}
-      <div className="relative z-10 border-b border-gray-800/80 bg-gray-950/60">
+      <div className="relative z-10 border-b border-slate-800/80 bg-slate-900/40 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
             {features.map((feat, idx) => {

@@ -4,21 +4,86 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 
 exports.banUser = async (req, res) => {
-  const mainUser = await User.findOne({ _id: req.params.id }).lean();
+  const { id } = req.params;
 
-  const banUserResult = await BanUser.create({ phone: mainUser.phone });
-
-  if (banUserResult) {
-    return res.status(200).json({ message: "User banned successfully" });
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: "شناسه کاربر نامعتبر است" });
   }
 
-  return res.status(500).json({ message: "Something went wrong" });
+  const mainUser = await User.findById(id);
+
+  if (!mainUser) {
+    return res.status(404).json({ message: "کاربر یافت نشد" });
+  }
+
+  if (mainUser.role === 'ADMIN') {
+    return res.status(403).json({ message: "امکان مسدود کردن مدیر سایت وجود ندارد" });
+  }
+
+  const userEmail = (mainUser.email || '').trim().toLowerCase();
+
+  // بررسی وضعیت فعلی بن بر اساس ایمیل یا فلگ
+  const isCurrentlyBanned = await BanUser.findOne({
+    $or: [
+      { email: userEmail },
+      ...(mainUser.phone ? [{ phone: mainUser.phone }] : [])
+    ]
+  });
+
+  if (isCurrentlyBanned || mainUser.isBanned) {
+    // آن‌بن کردن کاربر (Unban)
+    await BanUser.deleteMany({
+      $or: [
+        { email: userEmail },
+        ...(mainUser.phone ? [{ phone: mainUser.phone }] : [])
+      ]
+    });
+    mainUser.isBanned = false;
+    await mainUser.save();
+
+    return res.status(200).json({
+      message: "ایمیل و حساب کاربر با موفقیت رفع مسدودیت (آن‌بن) شد",
+      isBanned: false,
+    });
+  } else {
+    // بن کردن کاربر (Ban)
+    await BanUser.create({
+      email: userEmail,
+      phone: mainUser.phone || '',
+    });
+    mainUser.isBanned = true;
+    await mainUser.save();
+
+    return res.status(200).json({
+      message: "ایمیل و حساب کاربر با موفقیت مسدود (بن) شد",
+      isBanned: true,
+    });
+  }
 };
 
 exports.getAll = async (req, res) => {
   const users = await User.find().lean();
+  const bannedRecords = await BanUser.find().lean();
 
-  const safeUsers = users.map(({ password, ...rest }) => rest);
+  const bannedEmailSet = new Set(
+    bannedRecords.map((b) => (b.email ? b.email.toLowerCase() : '')).filter(Boolean)
+  );
+  const bannedPhoneSet = new Set(
+    bannedRecords.map((b) => b.phone).filter(Boolean)
+  );
+
+  const safeUsers = users.map(({ password, ...rest }) => {
+    const emailKey = (rest.email || '').toLowerCase();
+    const isBanned =
+      Boolean(rest.isBanned) ||
+      bannedEmailSet.has(emailKey) ||
+      (rest.phone ? bannedPhoneSet.has(rest.phone) : false);
+
+    return {
+      ...rest,
+      isBanned,
+    };
+  });
 
   return res.status(200).json({ users: safeUsers });
 };

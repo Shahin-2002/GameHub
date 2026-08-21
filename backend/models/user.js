@@ -37,6 +37,10 @@ const schema = new mongoose.Schema({
     avatar: {
         type: String,
         default: ''
+    },
+    isBanned: {
+        type: Boolean,
+        default: false
     }
 } , {
     timestamps: true
